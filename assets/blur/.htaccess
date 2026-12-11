@@ -1,0 +1,3 @@
+# rozmazanie pozadia: WebAssembly so správnym typom (rýchlejšie načítanie v prehliadači)
+AddType application/wasm .wasm
+AddType application/octet-stream .tflite

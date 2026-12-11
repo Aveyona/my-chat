@@ -1,0 +1,214 @@
+/* My Chat: aplikácia na celú stránku (chat.hedlajner.sk): obrázok dňa, režimy Desktop a Telefón (prispôsobené pre telefón) */
+html, body.myc-page { margin: 0; height: 100%; background: #05070b; overflow: hidden; }
+.myc-app { position: fixed; inset: 0; display: flex; flex-direction: column; }
+.myc-app .myc-bg { position: fixed; inset: 0; background: #0b1220 center / cover no-repeat; } /* obrázok vždy cez celú plochu */
+.myc-app .myc-bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, #0009 0%, #0002 30%, #0003 70%, #0009 100%); }
+.myc-top { position: relative; z-index: 2; display: flex; align-items: center; gap: 12px; padding: 12px 18px; }
+.myc-brand { color: #fff; text-decoration: none; font-size: 18px; letter-spacing: 0.02em; text-shadow: 0 1px 6px #000; display: inline-flex; align-items: center; gap: 9px; }
+.myc-logo { width: auto; height: 30px; flex: none; filter: drop-shadow(0 0 2px #ffffffb3) drop-shadow(0 0 7px #ffffff59); } /* mierny biely glow */
+.myc-app .myc-logo + span .myc-btxt { display: none; } /* desktop: logo namiesto slova Hedlajner */
+.myc-brand b { color: var(--myc-acc2); }
+.myc-sp { flex: 1; }
+.myc-modes { display: inline-flex; background: #0009; border: 1px solid var(--myc-line); border-radius: 10px; padding: 3px; backdrop-filter: blur(6px); }
+.myc-modes button { background: none; border: 0; color: var(--myc-dim); font: 600 13px system-ui, sans-serif; padding: 6px 10px; border-radius: 8px; cursor: pointer; }
+.myc-modes button.on { background: var(--myc-acc); color: #fff; box-shadow: var(--myc-glow); }
+.myc-me { color: #fff; font-weight: 600; text-shadow: 0 1px 6px #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 60vw; }
+.myc-me:hover { background: #ffffff14; border-radius: 10px; }
+.myc-me { cursor: pointer; display: inline-flex; align-items: center; gap: 6px; padding: 4px 6px; }
+.myc-cog { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--myc-acc); color: #fff; box-shadow: var(--myc-glow); margin-left: 2px; text-shadow: none; transition: transform .3s; }
+.myc-me:hover .myc-cog { transform: rotate(60deg); }
+.myc-app .myc-panel .myc-head [data-a="set"] { display: none; }
+.myc-me .myc-btn { height: 32px; font-size: 13px; }
+.myc-credit a { color: inherit; text-decoration: none; }
+.myc-credit a:hover { text-decoration: underline; }
+.myc-credit { position: absolute; z-index: 2; left: 14px; bottom: 6px; color: #fffc; font-size: 12px; text-shadow: 0 1px 4px #000; max-width: 60%; display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.myc-credit > a, .myc-credit > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* 👁 podržať: hlavné UI skoro priehľadné, vidno obrázok dňa (0.65.6) */
+.myc-peekb { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 24px; padding: 0; border-radius: 999px; border: 1px solid #ffffff40; background: #ffffff14; color: #fff; cursor: pointer; opacity: .75; touch-action: none; user-select: none; -webkit-user-select: none; transition: opacity .15s, background .15s; }
+.myc-peekb:hover, .myc-peekb:focus-visible { opacity: 1; background: #ffffff2e; }
+.myc-app.myc-peek > *:not(.myc-bg):not(.myc-credit) { opacity: .1; transition: opacity .2s; }
+.myc-app.myc-peek .myc-bg::after { opacity: 0; }
+.myc-app.myc-peek .myc-credit > a, .myc-app.myc-peek .myc-credit > span { opacity: .1; }
+.myc-app.myc-peek .myc-peekb { opacity: 1; background: #ffffff40; }
+.myc-shell { position: relative; z-index: 2; flex: 1; min-height: 0; display: flex; margin: 0 auto 40px; }
+.myc-app .myc-side { display: flex; flex-direction: column; background: #0a0a0bdb; backdrop-filter: blur(14px); border: 1px solid var(--myc-line); }
+.myc-app .myc-list { flex: 1; overflow-y: auto; }
+.myc-app .myc-room.on { background: #e3182b2e; box-shadow: inset 3px 0 0 var(--myc-acc); }
+.myc-online2 { font-size: 12px; color: var(--myc-dim); }
+.myc-online2:not(:empty)::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #22c55e; margin-right: 5px; }
+.myc-app .myc-panel { position: relative; z-index: 1; inset: auto; display: flex; width: auto; height: auto; flex: 1; min-width: 0; background: #0a0a0bdb; backdrop-filter: blur(16px); box-shadow: 0 6px 18px #0005; } /* jemný tieň, nestmavuje medzeru medzi panelmi */
+
+/* Desktop: na obrázku dňa široký panel, vľavo moje chaty */
+.myc-app.mode-desktop .myc-shell { width: min(1180px, calc(100% - 40px)); gap: 12px; }
+.myc-app.mode-desktop .myc-side { width: 300px; flex: none; border-radius: 14px; overflow: hidden; }
+.myc-app.mode-desktop .myc-panel { border-radius: 14px; }
+.myc-app.mode-desktop .myc-head [data-a="back"] { display: none; }
+.myc-app.mode-desktop .myc-msgs { padding: 14px 20px; }
+.myc-app.mode-desktop .myc-m { max-width: 70%; }
+
+/* Telefón: zobrazenie prispôsobené pre telefón (na mobile aj na počítači): celá obrazovka, jeden panel naraz,
+   väčšie písmo a tlačidlá na prst, menej prvkov; Kanály a Kontakty ako vysúvací panel vľavo (☰) */
+.myc-app.mode-phone .myc-top { padding: 6px 12px; }
+.myc-app.mode-phone .myc-credit { display: none; }
+.myc-app.mode-phone .myc-me { font-size: 16px; display: inline-flex; align-items: center; gap: 6px; padding: 4px 6px; border-radius: 10px; }
+.myc-app.mode-phone .myc-meav { width: 32px; height: 32px; font-size: 13px; }
+.myc-app.mode-phone .myc-shell { width: 100%; max-width: 100%; margin: 0; flex: 1 1 auto; overflow: hidden; }
+.myc-app.mode-phone .myc-panel { border-radius: 0; border-left: 0; border-right: 0; font-size: 17px; background: linear-gradient(rgba(8, 8, 9, 0.9), rgba(8, 8, 9, 0.82) 45%, rgba(8, 8, 9, 0.92)), var(--myc-day, #0b111a) center / cover; backdrop-filter: none; }
+.myc-app.mode-phone .myc-panel .myc-head, .myc-app.mode-phone .myc-panel .myc-foot { background: #0a0a0be6; }
+.myc-app.mode-phone .myc-head { padding: 10px 12px; gap: 10px; }
+.myc-app.mode-phone .myc-head b { font-size: 19px; }
+.myc-app.mode-phone .myc-head button { font-size: 24px; min-width: 44px; min-height: 44px; }
+.myc-app.mode-phone .myc-panel .myc-online { font-size: 14px; }
+.myc-app.mode-phone .myc-msgs { padding: 12px 10px; gap: 8px; }
+.myc-app.mode-phone .myc-m { max-width: 88%; }
+.myc-app.mode-phone .myc-bub { padding: 8px 12px; border-radius: 16px; }
+.myc-app.mode-phone .myc-bub .x { font-size: 17px; line-height: 1.45; }
+.myc-app.mode-phone .myc-bub .n { font-size: 14px; }
+.myc-app.mode-phone .myc-bub .t, .myc-app.mode-phone .myc-exp { font-size: 12px; }
+.myc-app.mode-phone .myc-av { width: 34px; height: 34px; font-size: 14px; }
+.myc-app.mode-phone .myc-m > .myc-av { width: 40px; height: 40px; font-size: 15px; }
+.myc-app.mode-phone .myc-m:not(:hover) .act { display: none; }
+.myc-app.mode-phone .myc-bub .act button { font-size: 15px; padding: 4px 9px; }
+.myc-app.mode-phone .myc-form textarea { font-size: 17px; min-height: 48px; border-radius: 14px; padding: 11px 14px; }
+.myc-app.mode-phone .myc-form button, .myc-app.mode-phone .myc-btn { height: 48px; font-size: 16px; border-radius: 14px; padding: 0 18px; }
+.myc-app.mode-phone .myc-foot .myc-note:not(.myc-gnote) span:first-child { display: none; } /* bez návodu Enter pošle */
+.myc-app.mode-phone .myc-in, .myc-app.mode-phone .myc-nick { font-size: 17px; padding: 11px 14px; }
+.myc-app.mode-phone .myc-chip { font-size: 15px; padding: 9px 14px; }
+.myc-app.mode-phone .myc-set { font-size: 16px; }
+.myc-app.mode-phone .myc-secret { font-size: 14px; }
+.myc-app.mode-phone .myc-side { position: absolute; z-index: 6; top: 0; bottom: 0; left: 0; width: min(380px, 88%); border-radius: 0 18px 18px 0; transform: translateX(-105%); transition: transform 0.25s; box-shadow: 12px 0 30px #000b; font-size: 17px; background: #0a0a0bf2; }
+.myc-app.mode-phone.side-open .myc-side { transform: none; }
+.myc-app.mode-phone .myc-side .myc-head { padding: 10px 12px; }
+.myc-app.mode-phone .myc-tabs button { font-size: 16px !important; padding: 9px 16px !important; }
+.myc-app.mode-phone .myc-room { padding: 12px 16px; gap: 12px; }
+.myc-app.mode-phone .myc-room i, .myc-app.mode-phone .myc-room .myc-rav { width: 42px; height: 42px; font-size: 20px; }
+.myc-app.mode-phone .myc-room span b { font-size: 17px; }
+.myc-app.mode-phone .myc-room span small { font-size: 14px; }
+.myc-app.mode-phone .myc-room em { font-size: 14px; min-width: 26px; height: 26px; line-height: 26px; border-radius: 13px; }
+.myc-app.mode-phone .myc-grp { font-size: 13px; padding: 14px 16px 6px; }
+.myc-app.mode-phone .myc-lock { display: none; }
+.myc-app.mode-phone .myc-gtools button { font-size: 13px; padding: 5px 11px; }
+@media (max-width: 560px) {
+	.myc-top { padding: 8px 10px; }
+	.myc-brand { font-size: 15px; }
+	.myc-app.mode-desktop .myc-shell { width: 100%; margin: 0; flex-direction: column; gap: 6px; }
+	.myc-app.mode-desktop .myc-side { width: auto; max-height: 34%; border-radius: 0; }
+	.myc-app.mode-desktop .myc-panel { border-radius: 0; }
+	.myc-credit { display: none; }
+}
+
+/* Prihlásený na mobile: prepínač Telefón/Desktop len v Nastaveniach, hore je účet */
+@media (max-width: 760px), (hover: none) and (pointer: coarse) {
+	.myc-app.myc-logged .myc-modes { display: none; }
+}
+.myc-app.mode-phone .myc-pubtag { font-size: 12px; line-height: 20px; padding: 1px 10px; }
+.myc-app.mode-phone .myc-form .myc-ttlpop button { height: auto; font-size: 16px; padding: 11px 14px; border-radius: 10px; }
+.myc-app.mode-phone .myc-ttlpop { right: 8px; left: 8px; }
+.myc-app.mode-phone .myc-cctl button { height: 46px; min-width: 52px; font-size: 20px; }
+.myc-app.mode-phone .myc-call { max-height: 55%; }
+.myc-app.mode-phone .myc-vsub { font-size: 15px; padding: 8px 12px; margin-left: 56px; width: calc(100% - 56px); }
+.myc-app.mode-phone .myc-cctl button[data-c="mic"], .myc-app.mode-phone .myc-cctl button[data-c="deaf"] { font-size: 15px; }
+.myc-app.mode-phone .myc-cctl .myc-scrpop button { height: auto; font-size: 15px; padding: 10px 12px; }
+.myc-app.mode-phone .wt-dev { width: min(300px, 86vw); }
+.myc-app.mode-phone .wt-ptt { height: 110px; }
+/* zapnutá vysielačka v hornej lište */
+.myc-wtind { display: inline-flex; align-items: center; gap: 6px; margin-right: 10px; padding: 4px 10px 4px 6px; border-radius: 999px; border: 2px solid #a16207; background: linear-gradient(160deg, #fde047, #eab308); color: #1c1917; font: 800 12px system-ui, sans-serif; cursor: pointer; box-shadow: 0 2px 8px #0006; max-width: 46vw; }
+.myc-wtind .i { font-size: 15px; }
+.myc-wtind small { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 140px; }
+.myc-wtind.rx { animation: wt-ind 0.6s infinite alternate; }
+@keyframes wt-ind { from { box-shadow: 0 0 0 0 #22c55e00; } to { box-shadow: 0 0 0 4px #22c55e88; } }
+.myc-app.mode-phone .myc-wtind { margin-right: 6px; padding: 4px 8px 4px 5px; }
+
+/* Stiahnuť aplikáciu: červené tlačidlo v strede hornej lišty */
+.myc-inst { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: 6px; padding: 7px 16px; border: 0; border-radius: 999px; background: #e3182b; color: #fff; font: 700 14px system-ui, sans-serif; cursor: pointer; box-shadow: 0 4px 14px #e3182b66; white-space: nowrap; }
+.myc-inst:hover { background: #c8102e; }
+.myc-app.mode-phone .myc-inst, .myc-app .myc-inst.sm { position: static; transform: none; padding: 6px 10px; font-size: 13px; }
+.myc-app.mode-phone .myc-inst span { display: none; }
+@media (max-width: 900px) { .myc-inst { position: static; transform: none; padding: 6px 10px; } .myc-inst span { display: none; } }
+/* privítanie hosťa v nainštalovanej aplikácii */
+.myc-gw { position: fixed; inset: 0; z-index: 100000; display: grid; place-items: center; padding: 16px; background: #000a; }
+.myc-gw-c { width: min(380px, 100%); padding: 22px; border-radius: 18px; background: #141416; color: #e5e7eb; text-align: center; font: 15px/1.45 system-ui, sans-serif; box-shadow: 0 20px 60px #000c; }
+.myc-gw-c h2 { margin: 8px 0 10px; font-size: 21px; color: #fff; }
+.myc-gw-c p { margin: 0 0 10px; color: #cbd5e1; font-size: 14px; }
+.myc-gw-b, .myc-gw-x { display: block; width: 100%; box-sizing: border-box; margin-top: 10px; padding: 12px; border-radius: 12px; border: 1px solid #3f3f46; background: #1f1f23; color: #fff; font: 700 15px system-ui, sans-serif; text-decoration: none; cursor: pointer; }
+.myc-gw-b.p { background: #e3182b; border-color: #e3182b; }
+.myc-gw-x { background: none; border: 0; color: #9ca3af; font-weight: 600; }
+
+/* mobil: pole na písanie cez celú šírku, tlačidlá v riadku pod ním (0.65.3) */
+.myc-app.mode-phone .myc-form { flex-wrap: wrap; align-items: center; row-gap: 6px; }
+.myc-app.mode-phone .myc-form textarea { flex: 1 1 100%; width: 100%; }
+.myc-app.mode-phone .myc-form .myc-ttl { height: 40px; min-width: 44px; padding: 0 8px !important; font-size: 19px !important; background: transparent !important; border-radius: 12px; }
+.myc-app.mode-phone .myc-form .myc-ttl.on { background: #ffffff14 !important; color: var(--myc-text) !important; font-size: 14px !important; }
+.myc-app.mode-phone .myc-form button[type="submit"] { margin-left: auto; height: 40px; padding: 0 20px; }
+
+/* telefón: horný riadok v ľavom menu ☰ (0.65.4) */
+.myc-app .myc-side > .myc-top { flex-wrap: wrap; gap: 8px 10px; padding: 12px 14px; border-bottom: 1px solid var(--myc-line); background: #ffffff08; }
+.myc-app .myc-side > .myc-top .myc-brand { font-size: 18px; }
+.myc-app .myc-side > .myc-top .myc-me { max-width: 100%; }
+.myc-app .myc-side > .myc-top .myc-inst { order: 5; flex: 1 1 100%; justify-content: center; padding: 8px 12px; }
+.myc-app .myc-side > .myc-top .myc-inst span { display: inline; }
+/* logo len na desktope (0.65.10); v telefóne text Hedlajner Chat */
+.myc-app.mode-phone .myc-logo { display: none; }
+.myc-app.mode-phone .myc-logo + span .myc-btxt { display: inline; }
+@media (max-width: 760px) { .myc-app .myc-logo { display: none; } .myc-app .myc-logo + span .myc-btxt { display: inline; } }
+/* 0.69.0: stĺpce vedľa seba (len Desktop na širokej obrazovke) */
+.myc-paneb { display: none; }
+.myc-app.mode-desktop .myc-paneb { display: inline-flex; }
+.myc-pane { display: none; }
+.myc-app.mode-desktop.has-panes .myc-shell { width: calc(100% - 40px); }
+.myc-app.mode-desktop.has-panes .myc-side { width: 260px; }
+.myc-app.mode-desktop.has-panes .myc-pane { display: flex; flex-direction: column; flex: 1; min-width: 300px; border-radius: 14px; overflow: hidden; background: #0a0a0bdb; backdrop-filter: blur(16px); border: 1px solid var(--myc-line); box-shadow: 0 6px 18px #0005; position: relative; z-index: 1; }
+.myc-phead { display: flex; align-items: center; gap: 8px; padding: 9px 10px; border-bottom: 1px solid var(--myc-line); min-height: 46px; }
+.myc-phead > i { font-style: normal; width: 26px; text-align: center; flex: none; }
+.myc-phead .myc-av { width: 26px; height: 26px; flex: none; }
+.myc-phead b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.myc-phead button { flex: none; width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--myc-line); background: transparent; color: inherit; cursor: pointer; }
+.myc-phead button:hover { background: #ffffff14; }
+.myc-pbody { flex: 1; min-height: 0; overflow-y: auto; padding: 8px 10px; }
+.myc-pane .act, .myc-pane .myc-rxadd, .myc-pane .myc-thb { display: none !important; }
+.myc-pform { display: flex; gap: 6px; padding: 8px; border-top: 1px solid var(--myc-line); }
+.myc-pform textarea { flex: 1; min-width: 0; resize: none; min-height: 40px; max-height: 140px; padding: 9px 12px; border-radius: 12px; border: 1px solid var(--myc-line); background: #00000059; color: inherit; font: inherit; }
+.myc-pform .myc-btn { flex: none; width: 44px; }
+.myc-app.myc-th-light .myc-pane { background: #f6f6f7eb; }
+.myc-app.myc-th-black .myc-pane { background: #000000f2; }
+/* vlastné pozadie a gradient (0.72.0): bez popisu obrázka dňa, gradient so slabším prekryvom */
+.myc-app.myc-bg-own .myc-credit > a, .myc-app.myc-bg-own .myc-credit > span, .myc-app.myc-bg-grad .myc-credit > a, .myc-app.myc-bg-grad .myc-credit > span { display: none; }
+.myc-app.myc-bg-grad .myc-bg::after { opacity: .45; }
+
+/* 0.91.0: schovanie ľavého panela (Desktop) */
+.myc-sidehide { margin-left: auto; flex: none; width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--myc-line); background: #ffffff0d; color: #fff; font: 700 15px/1 system-ui, sans-serif; cursor: pointer; }
+.myc-sidehide:hover { border-color: var(--myc-acc); background: #e3182b33; }
+/* 1.0.8: počet online sa v ľavom paneli neukazuje (je v hlavičke miestnosti) */
+.myc-online2 { display: none !important; }
+.myc-sideshow { display: none; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--myc-line); background: #0a0a0bcc; color: #fff; font-family: inherit; font-size: 13px; font-weight: 600; line-height: 1; cursor: pointer; }
+.myc-sideshow:hover { border-color: var(--myc-acc); }
+.myc-ssb { display: none; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--myc-acc); color: #fff; font: 700 11px/18px system-ui, sans-serif; font-style: normal; text-align: center; box-sizing: border-box; }
+.myc-ssb.on { display: inline-block; }
+.myc-app.mode-desktop .myc-side { transition: width .25s ease, opacity .2s ease, margin .25s ease; }
+.myc-app.mode-desktop.side-hidden .myc-side { width: 0; opacity: 0; border-width: 0; margin-right: -12px; pointer-events: none; }
+.myc-app.mode-desktop.side-hidden .myc-sideshow { display: inline-flex; }
+.myc-app.mode-phone .myc-sidehide { display: none; }
+.myc-app.myc-setmode .myc-sidehide { display: none; }
+.myc-app.mode-desktop.myc-setmode.side-hidden .myc-side { width: 300px; opacity: 1; border-width: 1px; margin-right: 0; pointer-events: auto; }
+.myc-app.myc-setmode.side-hidden .myc-sideshow { display: none; }
+@media (max-width: 560px) {
+	.myc-app.mode-desktop.side-hidden .myc-side { width: auto; max-height: 0; margin: 0 0 -6px; }
+}
+@media (prefers-reduced-motion: reduce) { .myc-app.mode-desktop .myc-side { transition: none; } }
+
+/* 0.96.0: otočný gombík – rozmazanie pozadia chatu (len Desktop) */
+.myc-blurk { display: none; position: relative; flex: none; width: 26px; height: 26px; margin-left: 10px; border-radius: 50%; cursor: ns-resize; touch-action: none; user-select: none; outline: none;
+	background: radial-gradient(circle at 50% 38%, #3a3337 0, #1a1618 62%, #0d0b0c 100%) padding-box, conic-gradient(from 225deg, var(--myc-acc) calc(var(--k, .4) * 270deg), #ffffff26 0 270deg, transparent 0) border-box;
+	border: 3px solid transparent; box-shadow: 0 2px 6px #000a, inset 0 1px 0 #ffffff1a; }
+.myc-blurk i { position: absolute; left: 50%; top: 50%; width: 2px; height: 8px; margin: -9px 0 0 -1px; border-radius: 1px; background: #fff; transform-origin: 1px 9px; transform: rotate(calc(-135deg + var(--k, .4) * 270deg)); box-shadow: 0 0 4px #fff8; }
+.myc-blurk:hover, .myc-blurk.on, .myc-blurk:focus-visible { box-shadow: 0 0 0 2px #e3182b66, 0 2px 6px #000a; }
+.myc-blurk::after { content: attr(data-v); position: absolute; left: 50%; top: calc(100% + 6px); transform: translateX(-50%); padding: 2px 6px; border-radius: 6px; background: #000d; color: #fff; font: 600 11px/1.3 system-ui, sans-serif; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .12s; z-index: 5; }
+.myc-blurk.on::after, .myc-blurk:hover::after, .myc-blurk:focus-visible::after { opacity: 1; }
+.myc-app.mode-desktop .myc-panel .myc-head .myc-blurk { display: inline-block; }
+.myc-app.mode-desktop .myc-panel, .myc-app.mode-desktop .myc-side, .myc-app.mode-desktop.has-panes .myc-pane { backdrop-filter: blur(var(--myc-pblur, 16px)); -webkit-backdrop-filter: blur(var(--myc-pblur, 16px)); }
+/* 0.99.13: počas videa v hovore bez rozmazania pozadia (šetrí procesor a grafiku) */
+html.myc-vidon .myc-app .myc-panel, html.myc-vidon .myc-app .myc-side, html.myc-vidon .myc-app .myc-pane { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; background: #0a0a0bf2; }
+
+/* 1.0.10: oddeľovač dňa cez celú šírku podľa odsadenia zoznamu správ */
+.myc-app.mode-desktop .myc-msgs > .myc-dsep { margin-left: -20px; margin-right: -20px; padding-left: 22px; padding-right: 22px; }
+.myc-app.mode-phone .myc-msgs > .myc-dsep { margin-left: -10px; margin-right: -10px; padding-left: 12px; padding-right: 12px; }
