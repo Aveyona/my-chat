@@ -107,5 +107,6 @@ function myc_nick_free( $nick ) {
 
 function myc_login_url() {
 	$back = home_url( add_query_arg( array() ) );
-	return function_exists( 'my_users_login_page_url' ) ? my_users_login_page_url( array( 'redirect_to' => rawurlencode( $back ) ) ) : wp_login_url( $back );
+	$url  = function_exists( 'my_users_login_page_url' ) ? my_users_login_page_url( array( 'redirect_to' => rawurlencode( $back ) ) ) : wp_login_url( $back );
+	return (string) apply_filters( 'myc_login_url', $url, $back ); // 1.0.31: nadstavba môže mať vlastné prihlásenie (napr. /moj-ucet/)
 }

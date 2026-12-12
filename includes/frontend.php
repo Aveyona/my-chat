@@ -11,7 +11,7 @@ function myc_bubble_on() {
 	if ( is_admin() || wp_doing_ajax() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) || is_feed() || is_embed() ) {
 		return false;
 	}
-	return (bool) apply_filters( 'myc_show_bubble', (int) myc_settings()['bubble'] === 1 );
+	return (bool) apply_filters( 'myc_show_bubble', myc_ui_full() && (int) myc_settings()['bubble'] === 1 ); // 1.0.31: v režime jadra bez bubliny
 }
 
 function myc_asset_ver( $f ) {
@@ -40,7 +40,7 @@ function myc_client_config() {
 		'wsToken' => $uid && function_exists( 'myc_live_token' ) ? myc_live_token( $uid ) : '',
 		'appUrl'  => function_exists( 'myc_app_url' ) ? myc_app_url() : '',
 		'icon'    => MYC_URL . 'assets/icons/icon-192.png',
-		'logo'    => MYC_URL . 'assets/logo-hedlajner.png', // logo Hedlajner pred slovom Chat (desktop)
+		'logo'    => myc_brand( 'logo' ), // logo webu pred slovom Chat (desktop), filter myc_brand
 		'maxWords' => (int) myc_settings()['max_words'],
 		'guests'  => (int) myc_settings()['guests'],
 		'guestDay' => (int) myc_settings()['guest_day'],

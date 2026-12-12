@@ -199,7 +199,7 @@ add_action( 'rest_api_init', function () {
 		$esc = function ( $s ) {
 			return str_replace( array( '\\', ';', ',', "\r\n", "\n" ), array( '\\\\', '\\;', '\\,', '\\n', '\\n' ), (string) $s );
 		};
-		$url = myc_app_url() . '#m' . (int) $m['id'];
+		$url = ( function_exists( 'myc_app_url' ) ? myc_app_url() : home_url( '/' ) ) . '#m' . (int) $m['id'];
 		$ics = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Hedlajner//My Chat//SK\r\nCALSCALE:GREGORIAN\r\nBEGIN:VEVENT\r\n" .
 			'UID:myc-event-' . (int) $m['id'] . '@' . wp_parse_url( home_url(), PHP_URL_HOST ) . "\r\n" .
 			'DTSTAMP:' . gmdate( 'Ymd\THis\Z' ) . "\r\n" .
@@ -207,7 +207,7 @@ add_action( 'rest_api_init', function () {
 			'DTEND:' . gmdate( 'Ymd\THis\Z', (int) $e['starts'] + 2 * HOUR_IN_SECONDS ) . "\r\n" .
 			'SUMMARY:' . $esc( $e['title'] ) . "\r\n" .
 			( '' !== $e['place'] ? 'LOCATION:' . $esc( $e['place'] ) . "\r\n" : '' ) .
-			'DESCRIPTION:' . $esc( trim( $e['descr'] . "\n\nHedlajner Chat – " . $room['name'] . "\n" . $url ) ) . "\r\n" .
+			'DESCRIPTION:' . $esc( trim( $e['descr'] . "\n\n" . myc_brand( 'app' ) . ' – ' . $room['name'] . "\n" . $url ) ) . "\r\n" .
 			"BEGIN:VALARM\r\nTRIGGER:-PT15M\r\nACTION:DISPLAY\r\nDESCRIPTION:" . $esc( $e['title'] ) . "\r\nEND:VALARM\r\n" .
 			"END:VEVENT\r\nEND:VCALENDAR\r\n";
 		header( 'Content-Type: text/calendar; charset=utf-8' );

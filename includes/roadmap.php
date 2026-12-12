@@ -118,6 +118,7 @@ function myc_roadmap() {
 /** Denník zmien: verzia, dátum, zmena (najnovšie navrchu). */
 function myc_changelog() {
 	return array(
+		array( '1.0.31', '12. 12. 2026', 'Režim jadra pre nadstavby (My Meet): voľba myc_ui = none (alebo konštanta MYC_UI) – nenačíta sa rozhranie Hedlajner (bublina, aplikácia, PWA, uvítacia stránka, pozvánky, LIVE, Vtip dňa) a nezakladajú sa predvolené miestnosti. Značka webu cez myc_brand (logo, názov), prihlásenie cez filter myc_login_url, nové API jadra includes/api.php (MYC_API 1): miestnosti, členovia, systémové správy, oprávnenia. Na hedlajner.sk sa nič nemení.' ),
 		array( '1.0.30', '12. 12. 2026', 'Dokumentácia architektúry (docs/ARCHITEKTURA.md): My Chat sa delí na jadro (text, kamera, zvuk, hovory LiveKit, prepojenie s Hetznerom, REST) a nadstavby s vlastným UI – Hedlajner Chat a My Meet (stretnutia pre cestakvedomiu.sk). Zoznam zmien jadra pre projekt Hedlajner: režim len jadro, značka webu ako nastavenie, prihlásenie bez My Users, API pre nadstavby, kľúče z My API Keys, oddelený klient jadra v JS.' ),
 		array( '1.0.29', '11. 12. 2026', 'Mobil: pri dlhom podržaní správy sa už neotvára aj ponuka prehliadača (označenie textu, Kopírovať/Zdieľať) – zostane len naša ponuka akcií. Text správy skopíruje tlačidlo Kopírovať.' ),
 		array( '1.0.28', '8. 12. 2026', 'Oprava: video z Hedlajner NAS, ktoré už raz bolo načítané, sa po dlhšej dobe (kópia na serveri sa po dni maže) dalo znova prehrať až po obnovení stránky. Teraz si prehrávač sám vypýta novú adresu a pokračuje.' ),

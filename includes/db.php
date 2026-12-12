@@ -111,7 +111,7 @@ function myc_install() {
 		PRIMARY KEY  (gid),
 		KEY ip (ip)
 	) $c;" );
-	if ( ! (int) $wpdb->get_var( 'SELECT COUNT(*) FROM ' . myc_t( 'rooms' ) ) ) {
+	if ( myc_ui_full() && ! (int) $wpdb->get_var( 'SELECT COUNT(*) FROM ' . myc_t( 'rooms' ) ) ) { // 1.0.31: v režime jadra bez predvolených miestností
 		$rooms = array(
 			array( 'hlavna', 'Hlavná', 'general', 'Čokoľvek, privítanie nových' ),
 			array( 'hedlajner', 'Hedlajner', 'general', 'Debata k článkom a správam na webe' ),
@@ -141,6 +141,60 @@ function myc_install() {
 	if ( $mc && ! in_array( 'edited', $mc, true ) ) {
 		$wpdb->query( 'ALTER TABLE ' . myc_t( 'messages' ) . ' ADD COLUMN edited int(10) unsigned NOT NULL DEFAULT 0' ); // kedy autor správu naposledy upravil
 	}
+	if ( myc_ui_full() ) {
+		myc_seed_hedlajner_rooms(); // 1.0.31: miestnosti a prechody Hedlajner (Spoločnosť, Tajný kanál…) len v plnom režime
+	}
+	// pôvodné miestnosti
+	$cols = (array) $wpdb->get_col( 'SHOW COLUMNS FROM ' . myc_t( 'rooms' ) );
+	if ( in_array( 'kind', $cols, true ) ) {
+		$wpdb->query( 'UPDATE ' . myc_t( 'rooms' ) . " SET created = 1 WHERE kind = 'room' AND created = 0" );
+	}
+	// 0.16.0: miestnosť Upozornenia (oznamy správcu) je zrušená (skrytá); neprihlásení čítajú Všeobecné, Správy a
+	// Spoločnosť (písať nemôžu), v zozname je o tom žltý výkričník. Raz pri prechode, neskoršie zmeny sa neprepisujú.
+	if ( ! get_option( 'myc_guest_public' ) ) {
+		$T = myc_t( 'rooms' );
+		$wpdb->query( "UPDATE $T SET active = 0 WHERE slug = 'upozornenia'" ); // phpcs:ignore
+		$wpdb->query( "UPDATE $T SET guest_read = IF(grp IN ('general', 'news', 'society') AND e2ee = 0 AND secret = 0, 1, 0) WHERE kind = 'room'" ); // phpcs:ignore
+		update_option( 'myc_guest_public', 1, false );
+	}
+	// 0.42.1: neprihlásení vidia len Všeobecné (a vysielačku, kanály 1–4); Správy a Spoločnosť len prihlásení. Raz pri prechode.
+	if ( ! get_option( 'myc_guest_general' ) ) {
+		$T = myc_t( 'rooms' );
+		$wpdb->query( "UPDATE $T SET guest_read = IF(grp = 'general' AND e2ee = 0 AND secret = 0, 1, 0) WHERE kind = 'room'" ); // phpcs:ignore
+		update_option( 'myc_guest_general', 1, false );
+	}
+	// 0.17.0: samy sa mažú len správy v Tajnej miestnosti (po hodine); ostatné miestnosti predvolene nemažú,
+	// mazanie si každý zapne časovačom ⏳ pri písaní. Raz pri prechode.
+	if ( ! get_option( 'myc_keep_off' ) ) {
+		$T = myc_t( 'rooms' );
+		$wpdb->query( "UPDATE $T SET keep = 0, secret = 0 WHERE kind = 'room' AND slug <> 'tajna'" ); // phpcs:ignore
+		$wpdb->query( $wpdb->prepare( "UPDATE $T SET keep = %d, secret = 1 WHERE slug = 'tajna'", HOUR_IN_SECONDS ) ); // phpcs:ignore
+		update_option( 'myc_keep_off', 1, false );
+	}
+	// 0.19.3: ani Tajná miestnosť sa sama nemaže (šifrovanie neznamená mazanie). Raz pri prechode.
+	if ( ! get_option( 'myc_tajna_keep_off' ) ) {
+		$wpdb->query( 'UPDATE ' . myc_t( 'rooms' ) . " SET keep = 0, secret = 0 WHERE slug = 'tajna'" ); // phpcs:ignore
+		update_option( 'myc_tajna_keep_off', 1, false );
+	}
+	// 0.23.0: hlas je v každej miestnosti (hlasové podmiestnosti, stĺpec voices); samostatná skupina Hlasové kanály je zrušená
+	$rc = (array) $wpdb->get_col( 'SHOW COLUMNS FROM ' . myc_t( 'rooms' ) );
+	if ( $rc && ! in_array( 'voices', $rc, true ) ) {
+		$wpdb->query( 'ALTER TABLE ' . myc_t( 'rooms' ) . ' ADD COLUMN voices text NULL' ); // JSON [{k, n, max}], prázdne = jedna podmiestnosť Hlas
+	}
+	$wpdb->query( 'UPDATE ' . myc_t( 'rooms' ) . " SET active = 0 WHERE grp = 'voice'" ); // phpcs:ignore
+	$mc = (array) $wpdb->get_col( 'SHOW COLUMNS FROM ' . myc_t( 'messages' ) );
+	if ( $mc && ! in_array( 'deleted', $mc, true ) ) {
+		$wpdb->query( 'ALTER TABLE ' . myc_t( 'messages' ) . ' ADD COLUMN deleted int(10) unsigned NOT NULL DEFAULT 0' ); // zmazaná správa: ostane „Správa bola vymazaná“
+	}
+	update_option( 'myc_db', MYC_DB, false );
+	if ( ! wp_next_scheduled( 'myc_cleanup' ) ) {
+		wp_schedule_event( time() + 300, 'hourly', 'myc_cleanup' );
+	}
+}
+
+/** Miestnosti a prechody rozhrania Hedlajner (Správy, Spoločnosť, Tajný kanál…). Len v plnom režime (myc_ui_full). */
+function myc_seed_hedlajner_rooms() {
+	global $wpdb;
 	// skupina Správy (spravodajstvo, nad Snookerom): doplní sa aj do existujúceho chatu
 	$news = array(
 		// 0.84.1 (Robo 18. 11. 2026): ako rubriky webu – Domáce, Svet, Tech, Vojna, Drive, Haluze; Ekonomika a Šport skryté
@@ -298,52 +352,6 @@ function myc_install() {
 		} elseif ( 'tajna' === $n[0] ) {
 			$wpdb->update( myc_t( 'rooms' ), array( 'descr' => $n[2] ), array( 'id' => $id ) );
 		}
-	}
-	// pôvodné miestnosti
-	$cols = (array) $wpdb->get_col( 'SHOW COLUMNS FROM ' . myc_t( 'rooms' ) );
-	if ( in_array( 'kind', $cols, true ) ) {
-		$wpdb->query( 'UPDATE ' . myc_t( 'rooms' ) . " SET created = 1 WHERE kind = 'room' AND created = 0" );
-	}
-	// 0.16.0: miestnosť Upozornenia (oznamy správcu) je zrušená (skrytá); neprihlásení čítajú Všeobecné, Správy a
-	// Spoločnosť (písať nemôžu), v zozname je o tom žltý výkričník. Raz pri prechode, neskoršie zmeny sa neprepisujú.
-	if ( ! get_option( 'myc_guest_public' ) ) {
-		$T = myc_t( 'rooms' );
-		$wpdb->query( "UPDATE $T SET active = 0 WHERE slug = 'upozornenia'" ); // phpcs:ignore
-		$wpdb->query( "UPDATE $T SET guest_read = IF(grp IN ('general', 'news', 'society') AND e2ee = 0 AND secret = 0, 1, 0) WHERE kind = 'room'" ); // phpcs:ignore
-		update_option( 'myc_guest_public', 1, false );
-	}
-	// 0.42.1: neprihlásení vidia len Všeobecné (a vysielačku, kanály 1–4); Správy a Spoločnosť len prihlásení. Raz pri prechode.
-	if ( ! get_option( 'myc_guest_general' ) ) {
-		$T = myc_t( 'rooms' );
-		$wpdb->query( "UPDATE $T SET guest_read = IF(grp = 'general' AND e2ee = 0 AND secret = 0, 1, 0) WHERE kind = 'room'" ); // phpcs:ignore
-		update_option( 'myc_guest_general', 1, false );
-	}
-	// 0.17.0: samy sa mažú len správy v Tajnej miestnosti (po hodine); ostatné miestnosti predvolene nemažú,
-	// mazanie si každý zapne časovačom ⏳ pri písaní. Raz pri prechode.
-	if ( ! get_option( 'myc_keep_off' ) ) {
-		$T = myc_t( 'rooms' );
-		$wpdb->query( "UPDATE $T SET keep = 0, secret = 0 WHERE kind = 'room' AND slug <> 'tajna'" ); // phpcs:ignore
-		$wpdb->query( $wpdb->prepare( "UPDATE $T SET keep = %d, secret = 1 WHERE slug = 'tajna'", HOUR_IN_SECONDS ) ); // phpcs:ignore
-		update_option( 'myc_keep_off', 1, false );
-	}
-	// 0.19.3: ani Tajná miestnosť sa sama nemaže (šifrovanie neznamená mazanie). Raz pri prechode.
-	if ( ! get_option( 'myc_tajna_keep_off' ) ) {
-		$wpdb->query( 'UPDATE ' . myc_t( 'rooms' ) . " SET keep = 0, secret = 0 WHERE slug = 'tajna'" ); // phpcs:ignore
-		update_option( 'myc_tajna_keep_off', 1, false );
-	}
-	// 0.23.0: hlas je v každej miestnosti (hlasové podmiestnosti, stĺpec voices); samostatná skupina Hlasové kanály je zrušená
-	$rc = (array) $wpdb->get_col( 'SHOW COLUMNS FROM ' . myc_t( 'rooms' ) );
-	if ( $rc && ! in_array( 'voices', $rc, true ) ) {
-		$wpdb->query( 'ALTER TABLE ' . myc_t( 'rooms' ) . ' ADD COLUMN voices text NULL' ); // JSON [{k, n, max}], prázdne = jedna podmiestnosť Hlas
-	}
-	$wpdb->query( 'UPDATE ' . myc_t( 'rooms' ) . " SET active = 0 WHERE grp = 'voice'" ); // phpcs:ignore
-	$mc = (array) $wpdb->get_col( 'SHOW COLUMNS FROM ' . myc_t( 'messages' ) );
-	if ( $mc && ! in_array( 'deleted', $mc, true ) ) {
-		$wpdb->query( 'ALTER TABLE ' . myc_t( 'messages' ) . ' ADD COLUMN deleted int(10) unsigned NOT NULL DEFAULT 0' ); // zmazaná správa: ostane „Správa bola vymazaná“
-	}
-	update_option( 'myc_db', MYC_DB, false );
-	if ( ! wp_next_scheduled( 'myc_cleanup' ) ) {
-		wp_schedule_event( time() + 300, 'hourly', 'myc_cleanup' );
 	}
 }
 

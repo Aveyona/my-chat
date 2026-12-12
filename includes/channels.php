@@ -71,7 +71,7 @@ function myc_can_read( $room, $uid ) {
 	}
 	if ( 'room' === $room['kind'] ) {
 		if ( function_exists( 'myc_room_adult' ) && myc_room_adult( $room ) ) {
-			return myc_age_ok( $uid ); // Vtip dňa: len prihlásení s potvrdeným vekom 18+ (0.99.0)
+			return function_exists( 'myc_age_ok' ) && myc_age_ok( $uid ); // Vtip dňa: len prihlásení s potvrdeným vekom 18+ (0.99.0)
 		}
 		return $uid ? true : (bool) (int) $room['guest_read'];
 	}
@@ -219,11 +219,11 @@ function myc_room_out( $r, $uid, $unread = 0, $count = 0 ) {
 		'canPin' => function_exists( 'myc_can_pin' ) && myc_can_pin( $r, $uid ),
 	);
 	if ( function_exists( 'myc_onair_is' ) && myc_onair_is( $r ) ) {
-		$o['onair'] = myc_onair_on(); // miestnosť LIVE: true = vysiela (0.89.0)
+		$o['onair'] = function_exists( 'myc_onair_on' ) && myc_onair_on(); // miestnosť LIVE: true = vysiela (0.89.0)
 	}
 	if ( function_exists( 'myc_room_adult' ) && myc_room_adult( $r ) ) {
 		$o['age']   = true; // pred vstupom overenie veku 18+ (0.99.0)
-		$o['ageOk'] = myc_age_ok( $uid );
+		$o['ageOk'] = function_exists( 'myc_age_ok' ) && myc_age_ok( $uid );
 	}
 	$tx = function_exists( 'myc_txo_get' ) ? myc_txo_get( $r['id'] ) : 0;
 	if ( $tx ) {
