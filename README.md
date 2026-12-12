@@ -31,7 +31,11 @@ Doplnky My … sú v repozitári [Aveyona/hedlajner-my](https://github.com/Aveyo
 3. V administrácii **My Chat** nastav miestnosti, hostí, limity, LiveKit (adresa, kľúč, tajomstvo) a ďalšie služby. Kľúče a heslá sa ukladajú v nastaveniach WordPressu, nie v súboroch.
 4. Voliteľne: samostatná doména pre chat (napr. `chat.example.sk`) smerujúca na ten istý WordPress.
 
-Chat je zatiaľ písaný pre Hedlajner (slovenské texty, logo, niektoré adresy). Na vlastnom webe vymeň logo a texty v `assets/` a v nastaveniach.
+Chat je zatiaľ písaný pre Hedlajner (slovenské texty, logo, niektoré adresy).
+
+## Jadro a nadstavby
+
+My Chat sa používa ako **jadro** (prenos textu, kamery a zvuku, hovory cez LiveKit, prepojenie so serverom na Hetzneri, REST API). Iné weby nad ním stavajú **vlastné UI** ako samostatný doplnok – napr. **My Meet** (stretnutia z rezervácií pre cestakvedomiu.sk). Rozhranie Hedlajner Chat je jedna z nadstavieb. Podrobnosti a zoznam plánovaných zmien jadra: [docs/ARCHITEKTURA.md](docs/ARCHITEKTURA.md).
 
 ## Vývoj
 
