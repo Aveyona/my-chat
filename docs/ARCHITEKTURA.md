@@ -71,6 +71,7 @@ Postup: body 1–3 a 5 sa dajú spraviť bez zmeny správania na Hedlajneri, bod
 - V režime `none` sa nenačítajú `app.php`, `pwa.php`, `welcome.php`, `invite.php`, `onair.php`, `jokes.php`, `topic.php`, `wizard-steps.php`; bublina je vypnutá a `myc_install()` nezakladá miestnosti Hedlajner (`myc_seed_hedlajner_rooms()`).
 - `myc_brand( $kluc )` – `name`, `app`, `logo`, `web`; zmena filtrom `myc_brand`.
 - `myc_login_url()` – filter `myc_login_url( $url, $spat )`.
+- 1.0.33 (`MYC_API` 2): hovory pre nadstavby – `myc_api_lk_on()`, `myc_api_lk_room()`, `myc_api_lk_token( $nazov, $uid, $args )`, `myc_api_lk( $metoda, $nazov, $body )`. Predpona hovorov na serveri `MYC_LK_PREFIX` (vo `wp-content/my-chat-live.php`, predvolene `myc`) – viac webov na jednom serveri LiveKit.
 - 1.0.32: `myc_write_denied( $room, $uid )` – filter `myc_write_denied( $dovod, $room, $uid )`; prázdny reťazec = smie písať.
 - API (`includes/api.php`): `myc_api_room()`, `myc_api_room_ensure()`, `myc_api_room_update()`, `myc_api_room_delete()`, `myc_api_room_clear()`, `myc_api_member_set()`, `myc_api_member_remove()`, `myc_api_members()`, `myc_api_post()`, `myc_api_can_read()`, `myc_api_can_write()`.
 - Pre Hedlajner: nič netreba meniť; súbory rozhrania volajte z jadra vždy cez `function_exists()`.

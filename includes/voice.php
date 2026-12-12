@@ -30,9 +30,21 @@ function myc_lk_jwt( $claims ) {
 	return $h . '.' . $p . '.' . myc_lk_b64( hash_hmac( 'sha256', $h . '.' . $p, MYC_LK_SECRET, true ) );
 }
 
+/**
+ * 1.0.33: predpona názvov hovorov na serveri LiveKit – viac webov môže zdieľať jeden server (napr. Hedlajner a nadstavba
+ * na inom webe), každý má svoju predponu: konštanta MYC_LK_PREFIX vo wp-content/my-chat-live.php, predvolene „myc“.
+ */
+function myc_lk_prefix() {
+	if ( function_exists( 'myc_live_server' ) ) {
+		myc_live_server();
+	}
+	$p = defined( 'MYC_LK_PREFIX' ) ? preg_replace( '/[^a-z0-9]/', '', strtolower( (string) MYC_LK_PREFIX ) ) : '';
+	return '' !== $p ? $p : 'myc';
+}
+
 /** Názov hovoru na serveri LiveKit: miestnosť a hlasová podmiestnosť. */
 function myc_lk_room( $room_id, $key = 'v1' ) {
-	return 'myc-' . (int) $room_id . '-' . preg_replace( '/[^a-z0-9]/', '', (string) $key );
+	return myc_lk_prefix() . '-' . (int) $room_id . '-' . preg_replace( '/[^a-z0-9]/', '', (string) $key );
 }
 
 /** Hlasové podmiestnosti miestnosti: [ {k, n, max} ] (max 0 = podľa nastavení). */
@@ -144,8 +156,9 @@ function myc_voice_people() {
 	if ( myc_lk_on() ) {
 		$rooms = myc_lk_api( 'ListRooms', array() );
 		foreach ( (array) ( $rooms['rooms'] ?? array() ) as $r ) {
-			$wt = preg_match( '/^myc-wt-(\d+)$/', (string) ( $r['name'] ?? '' ), $wm );
-			if ( ( ! $wt && ! preg_match( '/^myc-(\d+)-([a-z0-9]+)$/', (string) ( $r['name'] ?? '' ), $m ) ) || empty( $r['num_participants'] ) ) {
+			$px = preg_quote( myc_lk_prefix(), '/' );
+			$wt = preg_match( '/^' . $px . '-wt-(\d+)$/', (string) ( $r['name'] ?? '' ), $wm );
+			if ( ( ! $wt && ! preg_match( '/^' . $px . '-(\d+)-([a-z0-9]+)$/', (string) ( $r['name'] ?? '' ), $m ) ) || empty( $r['num_participants'] ) ) {
 				continue;
 			}
 			if ( $wt ) {
@@ -318,7 +331,7 @@ function myc_rest_wt_token( WP_REST_Request $req ) {
 		'sub'   => $id . '-' . wp_generate_password( 4, false ),
 		'name'  => $name,
 		'exp'   => time() + 3 * HOUR_IN_SECONDS,
-		'video' => array( 'room' => 'myc-wt-' . $ch, 'roomJoin' => true, 'canPublish' => true, 'canSubscribe' => true, 'canPublishData' => false, 'canPublishSources' => array( 'microphone' ) ),
+		'video' => array( 'room' => myc_lk_prefix() . '-wt-' . $ch, 'roomJoin' => true, 'canPublish' => true, 'canSubscribe' => true, 'canPublishData' => false, 'canPublishSources' => array( 'microphone' ) ),
 	) );
 	return rest_ensure_response( array( 'url' => MYC_LK_URL, 'token' => $tok, 'max' => MYC_WT_MAX, 'name' => $name ) );
 }

@@ -8,7 +8,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const MYC_API = 1;
+const MYC_API = 2; // 2 (1.0.33): hovory LiveKit pre nadstavby
 
 /**
  * @api Miestnosť podľa adresy (slug) alebo null.
@@ -161,4 +161,58 @@ function myc_api_can_read( $room_id, $uid ) {
 function myc_api_can_write( $room_id, $uid ) {
 	$room = myc_room( (int) $room_id );
 	return $room && myc_can_read( $room, (int) $uid ) && '' === myc_write_denied( $room, (int) $uid );
+}
+
+/* ---------- 1.0.33 (MYC_API 2): hovory cez server LiveKit pre nadstavby ---------- */
+
+/**
+ * @api Je server hovorov (LiveKit) nastavený?
+ */
+function myc_api_lk_on() {
+	return function_exists( 'myc_lk_on' ) && myc_lk_on();
+}
+
+/**
+ * @api Celý názov hovoru nadstavby na serveri: {predpona}-x-{názov}.
+ */
+function myc_api_lk_room( $name ) {
+	return myc_lk_prefix() . '-x-' . preg_replace( '/[^a-z0-9-]/', '', strtolower( (string) $name ) );
+}
+
+/**
+ * @api Vstupenka do hovoru nadstavby. $args: name (zobrazené meno), publish (bool), sources (pole: camera, microphone,
+ * screen_share), subscribe (bool), data (bool), admin (bool – správa hovoru), ttl (s), metadata (pole).
+ * Vráti [ url, token, room ] alebo WP_Error.
+ */
+function myc_api_lk_token( $name, $uid, $args = array() ) {
+	if ( ! myc_api_lk_on() ) {
+		return new WP_Error( 'myc_voice_off', 'Server hovorov nie je nastavený.', array( 'status' => 503 ) );
+	}
+	$a     = wp_parse_args( $args, array( 'name' => myc_name( (int) $uid ), 'publish' => true, 'sources' => array(), 'subscribe' => true, 'data' => true, 'admin' => false, 'ttl' => 4 * HOUR_IN_SECONDS, 'metadata' => array() ) );
+	$room  = myc_api_lk_room( $name );
+	$video = array( 'room' => $room, 'roomJoin' => true, 'canPublish' => (bool) $a['publish'], 'canSubscribe' => (bool) $a['subscribe'], 'canPublishData' => (bool) $a['data'] );
+	if ( $a['sources'] ) {
+		$video['canPublishSources'] = array_values( (array) $a['sources'] );
+	}
+	if ( $a['admin'] ) {
+		$video['roomAdmin'] = true;
+	}
+	$tok = myc_lk_jwt( array(
+		'sub'      => 'u' . (int) $uid,
+		'name'     => (string) $a['name'],
+		'exp'      => time() + (int) $a['ttl'],
+		'metadata' => wp_json_encode( (array) $a['metadata'] ),
+		'video'    => $video,
+	) );
+	return array( 'url' => MYC_LK_URL, 'token' => $tok, 'room' => $room );
+}
+
+/**
+ * @api Volanie servera hovorov (RoomService) pre hovor nadstavby, napr. MutePublishedTrack, RemoveParticipant, ListParticipants.
+ */
+function myc_api_lk( $method, $name, $body = array() ) {
+	if ( ! myc_api_lk_on() ) {
+		return null;
+	}
+	return myc_lk_api( $method, array_merge( (array) $body, array( 'room' => myc_api_lk_room( $name ) ) ) );
 }
