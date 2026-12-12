@@ -84,8 +84,12 @@ function myc_can_read( $room, $uid ) {
 	return '' !== myc_role( $room, $uid );
 }
 
-/** Môže písať (bez obmedzení rýchlosti a stlmenia, tie rieši odoslanie). Vráti '' alebo dôvod. */
+/** Môže písať (bez obmedzení rýchlosti a stlmenia, tie rieši odoslanie). Vráti '' alebo dôvod. 1.0.32: filter myc_write_denied pre nadstavby. */
 function myc_write_denied( $room, $uid ) {
+	return (string) apply_filters( 'myc_write_denied', myc_write_denied_core( $room, $uid ), $room, (int) $uid );
+}
+
+function myc_write_denied_core( $room, $uid ) {
 	if ( 'room' === $room['kind'] ) {
 		if ( (int) $room['ro'] && ! ( $uid && user_can( $uid, 'manage_options' ) ) ) {
 			return 'Sem píše len správca webu.';
