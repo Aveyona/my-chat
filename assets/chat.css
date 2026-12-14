@@ -1025,6 +1025,12 @@ img.myc-emo { width: 28px; height: 28px; object-fit: contain; }
 	.myc-form .myc-ttl.on { background: #ffffff14 !important; font-size: 13px !important; }
 	.myc-form button[type="submit"] { margin-left: auto; }
 }
+/* 1.0.34: to isté v bubline chatu na stránke aj na širokej obrazovke (okno chatu má len ~380 px) */
+.myc-root:not(.myc-app) .myc-form { flex-wrap: wrap; align-items: center; row-gap: 6px; }
+.myc-root:not(.myc-app) .myc-form textarea { flex: 1 1 100%; width: 100%; }
+.myc-root:not(.myc-app) .myc-form .myc-ttl { min-width: 40px; padding: 0 6px !important; font-size: 18px !important; background: transparent !important; }
+.myc-root:not(.myc-app) .myc-form .myc-ttl.on { background: #ffffff14 !important; font-size: 13px !important; }
+.myc-root:not(.myc-app) .myc-form button[type="submit"] { margin-left: auto; }
 
 /* oznámenie o reštarte servera chatu (0.65.5) */
 .myc-maint { padding: 7px 12px; background: #facc1522; border-bottom: 1px solid #facc1566; color: #fde68a; font-size: 13px; line-height: 1.4; }

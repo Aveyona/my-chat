@@ -118,6 +118,7 @@ function myc_roadmap() {
 /** Denník zmien: verzia, dátum, zmena (najnovšie navrchu). */
 function myc_changelog() {
 	return array(
+		array( '1.0.34', '14. 12. 2026', 'Bublina chatu na stránke: pole na písanie bolo pri úzkom okne chatu na širokej obrazovke stlačené na pár pixelov vedľa tlačidiel. Teraz sa podľa šírky okna chatu (nie obrazovky) dá pole na celú šírku a tlačidlá pod neho, ako na mobile.' ),
 		array( '1.0.33', '12. 12. 2026', 'Hovory: jeden server LiveKit môžu zdieľať viaceré weby – predpona názvov hovorov MYC_LK_PREFIX (predvolene myc, Hedlajner bez zmeny). API jadra 2: vstupenky a správa hovoru pre nadstavby (myc_api_lk_token, myc_api_lk) – použije My Meet.' ),
 		array( '1.0.32', '12. 12. 2026', 'Filter myc_write_denied: nadstavba (My Meet) môže doplniť vlastné pravidlo, kto smie písať do miestnosti (napr. do Uvítania len keď je poradca online alebo s rezerváciou). Na hedlajner.sk bez zmeny.' ),
 		array( '1.0.31', '12. 12. 2026', 'Režim jadra pre nadstavby (My Meet): voľba myc_ui = none (alebo konštanta MYC_UI) – nenačíta sa rozhranie Hedlajner (bublina, aplikácia, PWA, uvítacia stránka, pozvánky, LIVE, Vtip dňa) a nezakladajú sa predvolené miestnosti. Značka webu cez myc_brand (logo, názov), prihlásenie cez filter myc_login_url, nové API jadra includes/api.php (MYC_API 1): miestnosti, členovia, systémové správy, oprávnenia. Na hedlajner.sk sa nič nemení.' ),
