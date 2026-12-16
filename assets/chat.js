@@ -7830,6 +7830,20 @@
 		row.appendChild(bFs);
 		bar.appendChild(row);
 		w.appendChild(bar);
+		// 1.0.43: úzky prehrávač (mobil, bublina) – menej dôležité tlačidlá sa skryjú podľa šírky prehrávača, nie obrazovky
+		bBack.classList.add('sk');
+		bFwd.classList.add('sk');
+		bPip.classList.add('pp');
+		if (window.ResizeObserver) {
+			new ResizeObserver(function () {
+				var cw = w.clientWidth;
+				if (cw) {
+					w.classList.toggle('vp-n1', cw < 400);
+					w.classList.toggle('vp-n2', cw < 300);
+					w.classList.toggle('vp-n3', cw < 220);
+				}
+			}).observe(w);
+		}
 		var menu = el('div', 'myc-vp-menu');
 		w.appendChild(menu);
 		var drawMenu = function () {

@@ -446,6 +446,10 @@
 .myc-vp-menu .lp.on::after { content: '✓'; margin-left: auto; color: #ff5a66; }
 .myc-vp-menu .o.lp { border-top: 1px solid #ffffff14; border-radius: 0 0 8px 8px; }
 .myc-vp-menu .o svg { width: 16px; height: 16px; }
+/* 1.0.43: úzky prehrávač – podľa jeho šírky (ResizeObserver): najprv ±10 s, potom obraz v obraze a hlasitosť, nakoniec čas */
+.myc-vp.vp-n1 .myc-vp-b.sk, .myc-vp.vp-n1 .myc-vp-vs, .myc-vp.vp-n2 .myc-vp-b.pp, .myc-vp.vp-n2 .myc-vp-b.vo, .myc-vp.vp-n3 .myc-vp-t { display: none; }
+.myc-vp.vp-n1 .myc-vp-bar { padding-left: 8px; padding-right: 8px; }
+.myc-vp.vp-n2 .myc-vp-b.rt { min-width: 0; padding: 0 7px; margin: 0 2px; }
 @media (max-width: 520px) { .myc-vp-vs, .myc-vp-b.bk { display: none; } .myc-vp-b { width: 36px; height: 36px; } .myc-vp-t { font-size: 12px; margin-left: 4px; } }
 .myc-m.myc-hidimg .myc-vp .myc-vidmsg { filter: blur(26px) brightness(.7); }
 .myc-filecard { display: flex; align-items: center; gap: 10px; margin: 6px 0 2px; padding: 10px 12px; max-width: 360px; border-radius: 12px; background: #ffffff10; border: 1px solid #ffffff1a; color: inherit !important; text-decoration: none !important; }
