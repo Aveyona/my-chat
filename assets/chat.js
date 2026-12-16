@@ -9123,7 +9123,7 @@
 				return menPicked[nm];
 			});
 		};
-		if (S.me && !S.me.guest) {
+		if (true) { // 1.0.41: ponuka @ aj pre hosťa (server mu dá len asistenta a správcov)
 			var mnBox = el('div', 'myc-mention');
 			mnBox.style.display = 'none';
 			f.appendChild(mnBox);

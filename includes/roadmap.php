@@ -118,6 +118,7 @@ function myc_roadmap() {
 /** Denník zmien: verzia, dátum, zmena (najnovšie navrchu). */
 function myc_changelog() {
 	return array(
+		array( '1.0.41', '16. 12. 2026', 'Ponuka @ aj pre hostí: hosť v nej vidí asistenta (napr. Hedlajner) a správcov webu (filter myc_mention_guest_users), nikoho iného.' ),
 		array( '1.0.40', '16. 12. 2026', 'Signál pre ostatných v chate sa po odpovedi asistenta naozaj odošle (filter myc_live_blocking) – odpoveď bota uvidia všetci hneď, nielen ten, kto sa pýtal.' ),
 		array( '1.0.39', '16. 12. 2026', 'Stav „pracuje na odpovedi…“ pri asistentovi: server pošle signál do chat:all (myc_live_typing), vidia ho všetci v miestnosti aj hostia; zmizne, keď asistent odpovie.' ),
 		array( '1.0.38', '16. 12. 2026', 'Háčik myc_guest_sent pre správu hosťa – asistent My Hermes odpovedá aj neprihláseným v miestnosti Hlavná (len textový rozhovor).' ),

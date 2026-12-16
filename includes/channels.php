@@ -330,7 +330,7 @@ add_action( 'rest_api_init', function () {
 	register_rest_route( $ns, '/blocks', array( 'methods' => 'GET', 'callback' => 'myc_rest_blocks', 'permission_callback' => $user ) );
 	register_rest_route( $ns, '/friend', array( 'methods' => 'POST', 'callback' => 'myc_rest_friend', 'permission_callback' => $user ) );
 	register_rest_route( $ns, '/users', array( 'methods' => 'GET', 'callback' => 'myc_rest_users', 'permission_callback' => $user ) );
-	register_rest_route( $ns, '/mention', array( 'methods' => 'GET', 'callback' => 'myc_rest_mention', 'permission_callback' => $user ) );
+	register_rest_route( $ns, '/mention', array( 'methods' => 'GET', 'callback' => 'myc_rest_mention', 'permission_callback' => '__return_true' ) ); // 1.0.41: aj hosť (len asistent a správcovia)
 	register_rest_route( $ns, '/e2e/key', array( 'methods' => 'POST', 'callback' => 'myc_rest_e2e_key', 'permission_callback' => $user ) );
 	register_rest_route( $ns, '/e2e/keys', array( 'methods' => 'GET', 'callback' => 'myc_rest_e2e_keys', 'permission_callback' => $user ) );
 	register_rest_route( $ns, '/user/(?P<id>\d+)', array( 'methods' => 'GET', 'callback' => 'myc_rest_user', 'permission_callback' => '__return_true' ) );
@@ -1178,6 +1178,26 @@ function myc_rest_mention( WP_REST_Request $req ) {
 	$q    = mb_strtolower( trim( sanitize_text_field( (string) $req->get_param( 'q' ) ) ) );
 	$room = myc_room( (int) $req->get_param( 'room' ) );
 	$ids  = array();
+	if ( ! $me ) {
+		// 1.0.41: hosť vidí v ponuke len asistenta (filter myc_mention_users, napr. bot My Hermes) a správcov webu
+		if ( ! $room || ! myc_can_read( $room, 0 ) ) {
+			return rest_ensure_response( array( 'users' => array() ) );
+		}
+		$on  = array_flip( array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( 'SELECT user_id FROM ' . myc_t( 'presence' ) . ' WHERE seen >= %d', time() - MYC_ONLINE ) ) ) );
+		$ids = array_merge( (array) apply_filters( 'myc_mention_users', array(), 0, $room ), (array) apply_filters( 'myc_mention_guest_users', get_users( array( 'role' => 'administrator', 'fields' => 'ID', 'number' => 5 ) ), $room ) );
+		$out = array();
+		foreach ( array_unique( array_map( 'intval', $ids ) ) as $u ) {
+			if ( ! $u || ! get_userdata( $u ) ) {
+				continue;
+			}
+			$c        = myc_contact_out( $u, $on );
+			$c['bot'] = (bool) apply_filters( 'myc_is_bot', false, $u );
+			if ( '' === $q || false !== mb_strpos( mb_strtolower( $c['name'] ), $q ) ) {
+				$out[] = $c;
+			}
+		}
+		return rest_ensure_response( array( 'users' => array_slice( $out, 0, 8 ) ) );
+	}
 	if ( $room && myc_can_read( $room, $me ) ) {
 		$ids = array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( 'SELECT user_id FROM ' . myc_t( 'messages' ) . ' WHERE room_id = %d AND user_id > 0 AND created > %d GROUP BY user_id ORDER BY MAX(id) DESC LIMIT 40', $room['id'], time() - 60 * DAY_IN_SECONDS ) ) );
 	}
