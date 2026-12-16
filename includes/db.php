@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const MYC_DB = 28; // 1.0.22: poradie Spoločnosti
+const MYC_DB = 29; // 1.0.37: Bazár len pre prihlásených
 const MYC_E2E_KEEP = 2 * HOUR_IN_SECONDS; // (už sa nepoužíva na mazanie: šifrované sa mažú len podľa miestnosti alebo časovača)
 const MYC_KEEP = DAY_IN_SECONDS; // okno pre počty správ (za 24 h) a prehľad v administrácii; mazanie len podľa keep miestnosti
 const MYC_ONLINE = 75; // online = celý dopyt za posledných 75 s (prehliadač ho posiela aspoň raz za 30 s)
@@ -277,7 +277,7 @@ function myc_seed_hedlajner_rooms() {
 	if ( ! get_option( 'myc_society_v6' ) ) {
 		$T = myc_t( 'rooms' );
 		if ( ! $wpdb->get_var( "SELECT id FROM $T WHERE slug = 'bazar'" ) ) { // phpcs:ignore
-			$wpdb->insert( $T, array( 'slug' => 'bazar', 'name' => 'Bazár', 'grp' => 'society', 'descr' => 'Predám, kúpim, darujem, vymením – inzeráty od ľudí z chatu', 'sort' => 40, 'active' => 1, 'kind' => 'room', 'keep' => 0, 'created' => 1, 'guest_read' => 1 ) );
+			$wpdb->insert( $T, array( 'slug' => 'bazar', 'name' => 'Bazár', 'grp' => 'society', 'descr' => 'Predám, kúpim, darujem, vymením – inzeráty od ľudí z chatu', 'sort' => 40, 'active' => 1, 'kind' => 'room', 'keep' => 0, 'created' => 1, 'guest_read' => 0 ) );
 		}
 		foreach ( $soc as $i => $n ) {
 			$wpdb->update( $T, array( 'sort' => 37 + $i ), array( 'slug' => $n[0], 'kind' => 'room' ) );
@@ -297,6 +297,11 @@ function myc_seed_hedlajner_rooms() {
 			update_option( 'myc_rules', $all, false );
 		}
 		update_option( 'myc_society_v6', 1, false );
+	}
+	// 1.0.37 (Robo 16. 12. 2026): Bazár neprihlásení nevidia – skupina Spoločnosť sa hosťom nezobrazí
+	if ( ! get_option( 'myc_bazar_noguest' ) ) {
+		$wpdb->update( myc_t( 'rooms' ), array( 'guest_read' => 0 ), array( 'slug' => 'bazar', 'kind' => 'room' ) );
+		update_option( 'myc_bazar_noguest', 1, false );
 	}
 	$soc_new = ! get_option( 'myc_society_v2' );
 	foreach ( $soc as $i => $n ) {
