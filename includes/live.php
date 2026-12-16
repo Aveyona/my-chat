@@ -60,9 +60,12 @@ function myc_live_send( $channel, $data ) {
 	if ( ! $c ) {
 		return false;
 	}
+	// 1.0.40: po odoslaní odpovede (shutdown, fastcgi_finish_request) proces hneď končí a neblokujúca požiadavka by
+	// sa nemusela vôbec odoslať – vtedy volajúci zapne filter myc_live_blocking (napr. odpoveď asistenta My Hermes).
+	$block = (bool) apply_filters( 'myc_live_blocking', false );
 	wp_remote_post( $c['url'] . '/api/publish', array(
-		'blocking' => false,
-		'timeout'  => 1,
+		'blocking' => $block,
+		'timeout'  => $block ? 3 : 1,
 		'headers'  => array( 'X-API-Key' => $c['key'], 'Content-Type' => 'application/json' ),
 		'body'     => wp_json_encode( array( 'channel' => (string) $channel, 'data' => $data ) ),
 	) );
