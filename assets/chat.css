@@ -1603,3 +1603,6 @@ html.myc-noto-on .myc-emot, html.myc-noto-on .myc-emoquick button, html.myc-noto
 
 /* 1.0.14: kvalita hovoru pre každú hlasovú podmiestnosť */
 .myc-vrow select.myc-vq { background: var(--myc-bg); color: var(--myc-text); border: 1px solid var(--myc-line); border-radius: 8px; padding: 4px 6px; font: inherit; font-size: 12.5px; max-width: 190px; }
+/* 1.0.39: asistent pracuje na odpovedi */
+.myc-typing.is-bot::after { content: ''; display: inline-block; width: 6px; height: 6px; margin-left: 6px; border-radius: 50%; background: currentColor; vertical-align: middle; animation: myc-typbot 1s ease-in-out infinite; }
+@keyframes myc-typbot { 0%, 100% { opacity: .25; transform: scale(.8); } 50% { opacity: 1; transform: scale(1.2); } }

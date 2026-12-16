@@ -118,6 +118,7 @@ function myc_roadmap() {
 /** Denník zmien: verzia, dátum, zmena (najnovšie navrchu). */
 function myc_changelog() {
 	return array(
+		array( '1.0.39', '16. 12. 2026', 'Stav „pracuje na odpovedi…“ pri asistentovi: server pošle signál do chat:all (myc_live_typing), vidia ho všetci v miestnosti aj hostia; zmizne, keď asistent odpovie.' ),
 		array( '1.0.38', '16. 12. 2026', 'Háčik myc_guest_sent pre správu hosťa – asistent My Hermes odpovedá aj neprihláseným v miestnosti Hlavná (len textový rozhovor).' ),
 		array( '1.0.37', '16. 12. 2026', 'Bazár (skupina Spoločnosť) už neprihlásení nevidia – zobrazí sa až po prihlásení.' ),
 		array( '1.0.36', '16. 12. 2026', 'Bublina chatu: po prihlásení sa pre veľa tlačidiel v hlavičke stratil nápis „Chat“. Užšie medzery, v zozname miestností sa skryje šípka späť – nápis s ikonkou je vždy vidieť.' ),

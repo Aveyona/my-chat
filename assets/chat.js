@@ -6192,8 +6192,9 @@
 				}
 			}
 			msgList.appendChild(msgNode(m, S.lastPrev));
-			if (S.typing[m.user.id]) {
+			if (S.typing[m.user.id] || S.typing['b' + m.user.id]) {
 				delete S.typing[m.user.id]; // napísal, už nepíše
+				delete S.typing['b' + m.user.id]; // 1.0.39: asistent odpovedal
 				renderTyping();
 			}
 			S.lastPrev = m;
@@ -15585,6 +15586,18 @@
 					return;
 				}
 				var d = m.push && m.push.pub && m.push.pub.data;
+				if (d && d.t === 'typing' && d.room) {
+					// 1.0.39: „pracuje na odpovedi…“ od servera (asistent My Hermes) – vidia ho aj hostia
+					if (!(S.me && String(S.me.id) === String(d.uid))) {
+						if (d.stop) {
+							delete S.typing['b' + d.uid];
+						} else {
+							S.typing['b' + d.uid] = { room: Number(d.room), name: d.name || 'Asistent', label: d.label || '', until: Date.now() + Math.min(180, Math.max(3, Number(d.ttl) || 10)) * 1000 };
+						}
+						renderTyping();
+					}
+					return;
+				}
 				if (d && d.v && d.v !== S.v) {
 					S.v = d.v;
 					S.idle = 0;
@@ -15639,15 +15652,20 @@
 		}
 		var now = Date.now();
 		var names = [];
+		var label = '';
 		Object.keys(S.typing).forEach(function (k) {
 			var t = S.typing[k];
 			if (t.until < now) {
 				delete S.typing[k];
-			} else if (t.room === S.room) {
+			} else if (Number(t.room) === Number(S.room)) {
 				names.push(t.name);
+				if (t.label) {
+					label = t.label;
+				}
 			}
 		});
-		box.textContent = names.length ? (names.length > 2 ? names.length + ' ľudia píšu…' : names.join(' a ') + (names.length > 1 ? ' píšu…' : ' píše…')) : '';
+		box.textContent = names.length ? (names.length === 1 && label ? label : names.length > 2 ? names.length + ' ľudia píšu…' : names.join(' a ') + (names.length > 1 ? ' píšu…' : ' píše…')) : '';
+		box.classList.toggle('is-bot', !!(names.length === 1 && label));
 		clearTimeout(S.typingT);
 		if (names.length) {
 			S.typingT = setTimeout(renderTyping, 1000);

@@ -69,6 +69,14 @@ function myc_live_send( $channel, $data ) {
 	return true;
 }
 
+/**
+ * 1.0.39: „pracuje na odpovedi…“ zo servera (napr. asistent My Hermes) do kanála chat:all – vidia ho všetci v miestnosti,
+ * aj hostia. $ttl = ako dlho sa zobrazí (s), $stop = zrušiť. Prehliadač ho zruší aj sám, keď príde správa od $uid.
+ */
+function myc_live_typing( $room_id, $uid, $label = '', $ttl = 30, $stop = false ) {
+	return myc_live_send( 'chat:all', array( 't' => 'typing', 'room' => (int) $room_id, 'uid' => (int) $uid, 'name' => myc_name( (int) $uid ), 'label' => (string) $label, 'ttl' => max( 3, min( 180, (int) $ttl ) ), 'stop' => $stop ? 1 : 0 ) );
+}
+
 /** Signál chatu do kanála chat:all. */
 function myc_live_publish( $data ) {
 	myc_live_send( 'chat:all', $data );
