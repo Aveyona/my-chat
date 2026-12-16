@@ -645,6 +645,9 @@ function myc_rest_send( WP_REST_Request $req ) {
 	if ( $me && ! $thread ) {
 		do_action( 'myc_sent', $id, $room, $me, $text, $e2e, $reply, myc_name( $me ) ); // notifikácie (push.php)
 	}
+	if ( ! $me && $guest && ! $thread && ! $e2e ) {
+		do_action( 'myc_guest_sent', $id, $room, $guest, $text, $reply ); // 1.0.38: správa hosťa (napr. asistent My Hermes v miestnosti Hlavná)
+	}
 	if ( $me && $req->get_param( 'files' ) ) {
 		do_action( 'myc_attach', $id, (array) $req->get_param( 'files' ), $me ); // prílohy z My Storage
 	}

@@ -118,6 +118,7 @@ function myc_roadmap() {
 /** Denník zmien: verzia, dátum, zmena (najnovšie navrchu). */
 function myc_changelog() {
 	return array(
+		array( '1.0.38', '16. 12. 2026', 'Háčik myc_guest_sent pre správu hosťa – asistent My Hermes odpovedá aj neprihláseným v miestnosti Hlavná (len textový rozhovor).' ),
 		array( '1.0.37', '16. 12. 2026', 'Bazár (skupina Spoločnosť) už neprihlásení nevidia – zobrazí sa až po prihlásení.' ),
 		array( '1.0.36', '16. 12. 2026', 'Bublina chatu: po prihlásení sa pre veľa tlačidiel v hlavičke stratil nápis „Chat“. Užšie medzery, v zozname miestností sa skryje šípka späť – nápis s ikonkou je vždy vidieť.' ),
 		array( '1.0.35', '16. 12. 2026', 'Bublina chatu na stránke: v hlavičke je pred nápisom „Chat“ malá ikonka H – odkaz na celý chat (chat.hedlajner.sk); v zozname miestností vedie na celý chat aj samotný nápis „Chat“.' ),
