@@ -325,7 +325,7 @@
 	fab.setAttribute('aria-label', 'Otvoriť chat');
 	var badge = fab.querySelector('.myc-badge');
 	panel.innerHTML =
-		'<div class="myc-head"><button type="button" data-a="back" title="Miestnosti" aria-label="Späť na miestnosti">‹</button><b>Chat</b>' + (C.app ? '<span class="myc-blurk" role="slider" tabindex="0" aria-label="Rozmazanie pozadia chatu" aria-valuemin="0" aria-valuemax="40" title="Rozmazanie pozadia – otáčaj ťahaním myšou hore/dole alebo kolieskom, dvojklik = predvolené"><i></i></span>' : '') + '<span class="myc-online" data-a="who" title="Kto je online"></span>' + (!C.app && C.appUrl ? '<a class="myc-full" href="' + C.appUrl + '" title="Chat na celú obrazovku" aria-label="Chat na celú obrazovku">⤢</a>' : '') + (C.user && C.lkJs ? '<button type="button" data-a="call" class="myc-callb" title="Pripojiť sa do hovoru" style="display:none">🎙 Pripojiť sa</button>' : '') + (C.user ? '<button type="button" data-a="bell" class="myc-bell" title="Upozornenia z tejto miestnosti" aria-label="Upozornenia z tejto miestnosti" style="display:none">🔕</button>' : '') + (C.app ? '<button type="button" data-a="pane" class="myc-paneb" title="Odložiť túto miestnosť do stĺpca vedľa (aj Ctrl+klik alebo stredné tlačidlo na miestnosť v zozname)" aria-label="Odložiť do stĺpca vedľa">⊞</button>' : '') + '<button type="button" data-a="find" title="Hľadať v správach (Ctrl+F)" aria-label="Hľadať v správach" style="display:none">🔍</button><button type="button" data-a="info" title="Info o kanáli" aria-label="Info o kanáli" style="display:none">ⓘ</button>' + (C.user ? '<button type="button" data-a="set" title="Nastavenia a môj účet" aria-label="Nastavenia a môj účet">⚙</button>' : '') + '<button type="button" data-a="close" title="Zavrieť" aria-label="Zavrieť chat">✕</button></div>' +
+		'<div class="myc-head"><button type="button" data-a="back" title="Miestnosti" aria-label="Späť na miestnosti">‹</button>' + (!C.app && C.appUrl ? '<a class="myc-home" href="' + C.appUrl + '" title="Otvoriť Hedlajner Chat (chat.hedlajner.sk)" aria-label="Otvoriť Hedlajner Chat">' + (C.mark ? '<img src="' + C.mark + '" alt="" width="22" height="22">' : '') + '</a>' : '') + '<b>Chat</b>' + (C.app ? '<span class="myc-blurk" role="slider" tabindex="0" aria-label="Rozmazanie pozadia chatu" aria-valuemin="0" aria-valuemax="40" title="Rozmazanie pozadia – otáčaj ťahaním myšou hore/dole alebo kolieskom, dvojklik = predvolené"><i></i></span>' : '') + '<span class="myc-online" data-a="who" title="Kto je online"></span>' + (!C.app && C.appUrl ? '<a class="myc-full" href="' + C.appUrl + '" title="Chat na celú obrazovku" aria-label="Chat na celú obrazovku">⤢</a>' : '') + (C.user && C.lkJs ? '<button type="button" data-a="call" class="myc-callb" title="Pripojiť sa do hovoru" style="display:none">🎙 Pripojiť sa</button>' : '') + (C.user ? '<button type="button" data-a="bell" class="myc-bell" title="Upozornenia z tejto miestnosti" aria-label="Upozornenia z tejto miestnosti" style="display:none">🔕</button>' : '') + (C.app ? '<button type="button" data-a="pane" class="myc-paneb" title="Odložiť túto miestnosť do stĺpca vedľa (aj Ctrl+klik alebo stredné tlačidlo na miestnosť v zozname)" aria-label="Odložiť do stĺpca vedľa">⊞</button>' : '') + '<button type="button" data-a="find" title="Hľadať v správach (Ctrl+F)" aria-label="Hľadať v správach" style="display:none">🔍</button><button type="button" data-a="info" title="Info o kanáli" aria-label="Info o kanáli" style="display:none">ⓘ</button>' + (C.user ? '<button type="button" data-a="set" title="Nastavenia a môj účet" aria-label="Nastavenia a môj účet">⚙</button>' : '') + '<button type="button" data-a="close" title="Zavrieť" aria-label="Zavrieť chat">✕</button></div>' +
 		'<div class="myc-who"></div><div class="myc-body"></div><div class="myc-foot"></div><div class="myc-toast"></div>';
 	var side = null;
 	var listBox = null;
@@ -612,6 +612,14 @@
 		document.body.appendChild(ov);
 	}
 	var headTitle = panel.querySelector('.myc-head b');
+	// 1.0.35: v bubline je nápis „Chat“ (zoznam miestností) odkazom na celý chat (chat.hedlajner.sk)
+	if (!C.app && C.appUrl) {
+		headTitle.addEventListener('click', function () {
+			if (headTitle.textContent === 'Chat') {
+				location.href = C.appUrl;
+			}
+		});
+	}
 	var backBtn = panel.querySelector('[data-a="back"]');
 	var infoBtn = panel.querySelector('[data-a="info"]');
 	var findBtn = panel.querySelector('[data-a="find"]');

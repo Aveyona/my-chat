@@ -10,6 +10,11 @@
 .myc-panel.on { display: flex; }
 .myc-head { display: flex; align-items: center; gap: 8px; padding: 10px 12px; background: var(--myc-bg2); border-bottom: 1px solid var(--myc-line); }
 .myc-head b { font-size: 15px; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* 1.0.35: ikonka H v bubline – odkaz na celý chat */
+.myc-head .myc-home { display: inline-flex; flex: 0 0 auto; border-radius: 5px; line-height: 0; }
+.myc-head .myc-home img { width: 22px; height: 22px; border-radius: 4px; display: block; }
+.myc-head .myc-home:hover img { filter: brightness(1.15); }
+.myc-root:not(.myc-app) .myc-head .myc-home + b { cursor: pointer; }
 .myc-head button { background: none; border: 0; color: var(--myc-dim); cursor: pointer; font-size: 18px; padding: 2px 6px; border-radius: 6px; line-height: 1; }
 .myc-head button:hover { color: var(--myc-text); background: #ffffff12; }
 .myc-full { color: var(--myc-dim); text-decoration: none; font-size: 18px; padding: 2px 6px; border-radius: 6px; line-height: 1; }

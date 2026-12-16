@@ -40,6 +40,7 @@ function myc_brand( $key = '' ) {
 		'name' => 'Hedlajner',
 		'app'  => 'Hedlajner Chat',
 		'logo' => MYC_URL . 'assets/logo-hedlajner.png',
+		'mark' => MYC_URL . 'assets/logo-h.png', // malá ikonka (bublina)
 		'web'  => 'hedlajner.sk',
 	) );
 	return '' === $key ? $b : (string) ( $b[ $key ] ?? '' );

@@ -40,6 +40,7 @@ function myc_client_config() {
 		'wsToken' => $uid && function_exists( 'myc_live_token' ) ? myc_live_token( $uid ) : '',
 		'appUrl'  => function_exists( 'myc_app_url' ) ? myc_app_url() : '',
 		'icon'    => MYC_URL . 'assets/icons/icon-192.png',
+		'mark'    => myc_brand( 'mark' ), // 1.0.35: malá ikonka pred „Chat“ v bubline, odkaz na celý chat
 		'logo'    => myc_brand( 'logo' ), // logo webu pred slovom Chat (desktop), filter myc_brand
 		'maxWords' => (int) myc_settings()['max_words'],
 		'guests'  => (int) myc_settings()['guests'],
