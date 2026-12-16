@@ -58,7 +58,7 @@ function myc_jr_add( $room, $uid ) {
 	if ( function_exists( 'myc_push_queue' ) ) {
 		global $wpdb;
 		foreach ( (array) $wpdb->get_col( $wpdb->prepare( 'SELECT user_id FROM ' . myc_t( 'members' ) . " WHERE room_id = %d AND role IN ('owner','mod')", $room['id'] ) ) as $m ) {
-			myc_push_queue( (int) $m, array( 'title' => '✋ ' . $room['name'] . ' · žiadosť o vstup', 'body' => myc_name( $uid ) . ' sa chce pridať do kanála.', 'url' => myc_push_url( $room['id'] ), 'tag' => 'myc-jr-' . (int) $room['id'] ) );
+			myc_push_queue( (int) $m, array( 'k' => 'join', 'title' => '✋ ' . $room['name'] . ' · žiadosť o vstup', 'body' => myc_name( $uid ) . ' sa chce pridať do kanála.', 'url' => myc_push_url( $room['id'] ), 'tag' => 'myc-jr-' . (int) $room['id'] ) );
 		}
 	}
 	myc_bump();
@@ -114,7 +114,7 @@ function myc_rest_joinreq( WP_REST_Request $req ) {
 		}
 		myc_modlog( $room['id'], $uid, 'jr_ok', $who );
 		if ( function_exists( 'myc_push_queue' ) ) {
-			myc_push_queue( $who, array( 'title' => '✅ ' . $room['name'], 'body' => 'Tvoja žiadosť o vstup bola prijatá. Môžeš sa zapojiť.', 'url' => myc_push_url( $room['id'] ), 'tag' => 'myc-jr-' . (int) $room['id'] ) );
+			myc_push_queue( $who, array( 'k' => 'join', 'title' => '✅ ' . $room['name'], 'body' => 'Tvoja žiadosť o vstup bola prijatá. Môžeš sa zapojiť.', 'url' => myc_push_url( $room['id'] ), 'tag' => 'myc-jr-' . (int) $room['id'] ) );
 		}
 	} else {
 		myc_modlog( $room['id'], $uid, 'jr_no', $who );

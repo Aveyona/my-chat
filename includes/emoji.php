@@ -258,7 +258,7 @@ function myc_rx_notify( $m, $rm, $me, $e ) {
 	set_transient( $k, 1, 10 * MINUTE_IN_SECONDS );
 	$sm = false !== strpos( $e, ':' ) ? '😊' : $e;
 	$tx = (int) $m['e2e'] ? '🔐 Šifrovaná správa' : wp_strip_all_tags( mb_substr( (string) ( myc_msg_out( $m, $au )['text'] ?? '' ), 0, 120 ) );
-	myc_push_queue( $au, array( 'title' => $sm . ' ' . myc_name( $me ) . ' reagoval na tvoju správu', 'body' => $tx, 'url' => myc_push_url( $rm['id'] ), 'tag' => 'myc-rx-' . (int) $m['id'] ) );
+	myc_push_queue( $au, array( 'k' => 'rx', 'title' => $sm . ' ' . myc_name( $me ) . ' reagoval na tvoju správu', 'body' => $tx, 'url' => myc_push_url( $rm['id'] ), 'tag' => 'myc-rx-' . (int) $m['id'] ) );
 }
 
 add_action( 'myc_msg_deleted', function ( $id ) {

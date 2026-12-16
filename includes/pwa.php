@@ -97,6 +97,7 @@ self.addEventListener('push', function (e) {
 			renotify: !!d.tag,
 			requireInteraction: !!d.ring,
 			vibrate: d.ring ? [300, 150, 300, 150, 300] : [80, 40, 80],
+			image: d.image || undefined,
 			data: { url: d.url || '/' }
 		});
 	}));
@@ -104,6 +105,7 @@ self.addEventListener('push', function (e) {
 self.addEventListener('notificationclick', function (e) {
 	e.notification.close();
 	var u = new URL((e.notification.data && e.notification.data.url) || '/', self.location.origin).href;
+	if (u.indexOf(self.location.origin) !== 0) { e.waitUntil(self.clients.openWindow(u)); return; } // článok na webe
 	e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (cs) {
 		for (var i = 0; i < cs.length; i++) {
 			if (cs[i].url.indexOf(self.location.origin) === 0 && 'focus' in cs[i]) {

@@ -110,6 +110,8 @@ function myc_pref_defaults() {
 		'ttl_def'     => 0,      // predvolený časovač mojich správ (s)
 		'spell'       => 1,      // kontrola pravopisu v poli správy
 		'push_delay'  => 0,
+		'art'         => 0,      // 1.0.42: notifikácia o novom článku na webe
+		'art_cats'    => array(), // rubriky pre notifikácie o článkoch (prázdne = všetky)
 		'a11y_motion' => 'auto', // prístupnosť: animácie auto | reduce | full
 		'a11y_hc'     => 0,      // vyšší kontrast
 		'a11y_big'    => 0,      // väčšie tlačidlá
@@ -343,7 +345,7 @@ function myc_rest_prefs_save( WP_REST_Request $req ) {
 	if ( isset( $in['size'] ) && in_array( $in['size'], array( 's', 'm', 'l' ), true ) ) {
 		$p['size'] = $in['size'];
 	}
-	foreach ( array( 'sound', 'notify', 'mail_friend', 'mail_pm', 'mail_mention', 'call_mic', 'call_snd', 'req', 'call_ns', 'call_ec', 'call_agc', 'call_ptt', 'cam_prev', 'snd_mute', 'snd_join', 'show_seen', 'show_common', 'wt_beep', 'show_act', 'link_pv', 'quiet', 'friend_on', 'smile_conv', 'enter_send', 'spell', 'a11y_hc', 'a11y_big', 'a11y_ul', 'a11y_names' ) as $k ) {
+	foreach ( array( 'sound', 'notify', 'mail_friend', 'mail_pm', 'mail_mention', 'call_mic', 'call_snd', 'req', 'call_ns', 'call_ec', 'call_agc', 'call_ptt', 'cam_prev', 'snd_mute', 'snd_join', 'show_seen', 'show_common', 'wt_beep', 'show_act', 'link_pv', 'quiet', 'friend_on', 'smile_conv', 'enter_send', 'spell', 'a11y_hc', 'a11y_big', 'a11y_ul', 'a11y_names', 'art' ) as $k ) {
 		if ( isset( $in[ $k ] ) ) {
 			$p[ $k ] = $in[ $k ] ? 1 : 0;
 		}
@@ -396,6 +398,9 @@ function myc_rest_prefs_save( WP_REST_Request $req ) {
 	}
 	if ( isset( $in['rx_notify'] ) && in_array( $in['rx_notify'], array( 'off', 'dm', 'all' ), true ) ) {
 		$p['rx_notify'] = $in['rx_notify'];
+	}
+	if ( isset( $in['art_cats'] ) && is_array( $in['art_cats'] ) ) {
+		$p['art_cats'] = array_slice( array_values( array_unique( array_filter( array_map( 'intval', $in['art_cats'] ) ) ) ), 0, 50 );
 	}
 	if ( isset( $in['push_delay'] ) && in_array( (int) $in['push_delay'], array( 0, 1, 5, 10 ), true ) ) {
 		$p['push_delay'] = (int) $in['push_delay'];

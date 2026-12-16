@@ -118,6 +118,7 @@ function myc_roadmap() {
 /** Denník zmien: verzia, dátum, zmena (najnovšie navrchu). */
 function myc_changelog() {
 	return array(
+		array( '1.0.42', '17. 12. 2026', 'Notifikácie: doručuje ich služba webpush na serveri Hetzner (všetkým zariadeniam naraz, opakovanie pri výpadku; web ich zašifruje a podpíše, kľúče ostávajú na webe; pri výpadku servera posiela web sám). Nové: notifikácie o nových článkoch na webe (Nastavenia → Upozornenia, všetky alebo vybrané rubriky, s obrázkom; klik otvorí článok). V administrácii My Chat → Notifikácie: odbery podľa zariadení, stav servera, záznam odoslaní, prehľad po dňoch a skúšobná notifikácia.' ),
 		array( '1.0.41', '16. 12. 2026', 'Ponuka @ aj pre hostí: hosť v nej vidí asistenta (napr. Hedlajner) a správcov webu (filter myc_mention_guest_users), nikoho iného.' ),
 		array( '1.0.40', '16. 12. 2026', 'Signál pre ostatných v chate sa po odpovedi asistenta naozaj odošle (filter myc_live_blocking) – odpoveď bota uvidia všetci hneď, nielen ten, kto sa pýtal.' ),
 		array( '1.0.39', '16. 12. 2026', 'Stav „pracuje na odpovedi…“ pri asistentovi: server pošle signál do chat:all (myc_live_typing), vidia ho všetci v miestnosti aj hostia; zmizne, keď asistent odpovie.' ),

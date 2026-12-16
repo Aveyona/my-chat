@@ -431,7 +431,7 @@ function myc_rest_ring( WP_REST_Request $req ) {
 		}
 		myc_ring_set( $u, $room, $uid, $v );
 		if ( function_exists( 'myc_push_queue' ) ) {
-			myc_push_queue( $u, array( 'title' => '📞 ' . myc_name( $uid ) . ' volá · ' . ( 'dm' === $room['kind'] ? 'súkromne' : $room['name'] ), 'body' => 'Klikni a pripoj sa do hovoru v chate Hedlajner.', 'url' => myc_push_url( $room['id'] ) . '&call=1', 'tag' => 'myc-call-' . (int) $room['id'], 'ring' => 1, 'always' => 1 ) );
+			myc_push_queue( $u, array( 'k' => 'call', 'title' => '📞 ' . myc_name( $uid ) . ' volá · ' . ( 'dm' === $room['kind'] ? 'súkromne' : $room['name'] ), 'body' => 'Klikni a pripoj sa do hovoru v chate Hedlajner.', 'url' => myc_push_url( $room['id'] ) . '&call=1', 'tag' => 'myc-call-' . (int) $room['id'], 'ring' => 1, 'always' => 1 ) );
 		}
 		++$n;
 	}

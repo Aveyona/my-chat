@@ -10444,8 +10444,8 @@
 	var renderSettings = function (box, d) {
 		var P = JSON.parse(JSON.stringify(d.prefs));
 		S.draftP = P;
-		var KEYS = ['nick', 'av', 'status', 'stext', 'bio', 'city', 'tags', 'banner', 'font', 'color', 'size', 'sound', 'snd_pm', 'snd_room', 'notify', 'pm', 'req', 'spam', 'mail_friend', 'mail_pm', 'mail_mention', 'call_mic', 'call_snd', 'scr_q', 'call_ns', 'call_ec', 'call_agc', 'call_ptt', 'cam_prev', 'snd_vol', 'snd_mute', 'snd_join', 'prof_vis', 'friend_req', 'show_seen', 'show_common', 'wt_beep', 'show_act', 'theme', 'density', 'gap', 'link_pv', 'quiet', 'quiet_from', 'quiet_to', 'rx_notify', 'friend_on', 'push_delay', 'smile_conv', 'emo_size', 'emo_font', 'emo_tone', 'quick_rx', 'enter_send', 'ttl_def', 'spell', 'img_hide', 'st_until', 'a11y_motion', 'a11y_hc', 'a11y_big', 'a11y_ul', 'a11y_names', 'bg', 'bgcol', 'mview', 'mfont', 'mcolor'];
-		var DEF = { nick: '', av: 'initials', status: 'online', stext: '', bio: '', city: '', tags: [], banner: '', font: 'system', color: '', size: 'm', sound: 1, snd_pm: 'site', snd_room: 'site', notify: 0, pm: 'all', req: 1, spam: 'strangers', mail_friend: 1, mail_pm: 1, mail_mention: 1, call_mic: 1, call_snd: 1, scr_q: 'text', call_ns: 1, call_ec: 1, call_agc: 1, call_ptt: 0, cam_prev: 1, snd_vol: 100, snd_mute: 1, snd_join: 1, prof_vis: 'all', friend_req: 'all', show_seen: 1, show_common: 1, wt_beep: 1, show_act: 0, theme: 'dark', density: 'normal', gap: 6, link_pv: 1, quiet: 0, quiet_from: '22:00', quiet_to: '07:00', rx_notify: 'dm', friend_on: 0, push_delay: 0, smile_conv: 1, emo_size: 'm', emo_font: 'noto', emo_tone: '', quick_rx: [], enter_send: 1, ttl_def: 0, spell: 1, img_hide: 'off', st_until: 0, a11y_motion: 'auto', a11y_hc: 0, a11y_big: 0, a11y_ul: 0, a11y_names: 0, bg: 'day', bgcol: '#3b6fd8', mview: 'def', mfont: 'system', mcolor: '' };
+		var KEYS = ['nick', 'av', 'status', 'stext', 'bio', 'city', 'tags', 'banner', 'font', 'color', 'size', 'sound', 'snd_pm', 'snd_room', 'notify', 'pm', 'req', 'spam', 'mail_friend', 'mail_pm', 'mail_mention', 'call_mic', 'call_snd', 'scr_q', 'call_ns', 'call_ec', 'call_agc', 'call_ptt', 'cam_prev', 'snd_vol', 'snd_mute', 'snd_join', 'prof_vis', 'friend_req', 'show_seen', 'show_common', 'wt_beep', 'show_act', 'theme', 'density', 'gap', 'link_pv', 'quiet', 'quiet_from', 'quiet_to', 'rx_notify', 'friend_on', 'push_delay', 'art', 'art_cats', 'smile_conv', 'emo_size', 'emo_font', 'emo_tone', 'quick_rx', 'enter_send', 'ttl_def', 'spell', 'img_hide', 'st_until', 'a11y_motion', 'a11y_hc', 'a11y_big', 'a11y_ul', 'a11y_names', 'bg', 'bgcol', 'mview', 'mfont', 'mcolor'];
+		var DEF = { nick: '', av: 'initials', status: 'online', stext: '', bio: '', city: '', tags: [], banner: '', font: 'system', color: '', size: 'm', sound: 1, snd_pm: 'site', snd_room: 'site', notify: 0, pm: 'all', req: 1, spam: 'strangers', mail_friend: 1, mail_pm: 1, mail_mention: 1, call_mic: 1, call_snd: 1, scr_q: 'text', call_ns: 1, call_ec: 1, call_agc: 1, call_ptt: 0, cam_prev: 1, snd_vol: 100, snd_mute: 1, snd_join: 1, prof_vis: 'all', friend_req: 'all', show_seen: 1, show_common: 1, wt_beep: 1, show_act: 0, theme: 'dark', density: 'normal', gap: 6, link_pv: 1, quiet: 0, quiet_from: '22:00', quiet_to: '07:00', rx_notify: 'dm', friend_on: 0, push_delay: 0, art: 0, art_cats: [], smile_conv: 1, emo_size: 'm', emo_font: 'noto', emo_tone: '', quick_rx: [], enter_send: 1, ttl_def: 0, spell: 1, img_hide: 'off', st_until: 0, a11y_motion: 'auto', a11y_hc: 0, a11y_big: 0, a11y_ul: 0, a11y_names: 0, bg: 'day', bgcol: '#3b6fd8', mview: 'def', mfont: 'system', mcolor: '' };
 		var pick = function (o) {
 			var r = {};
 			KEYS.forEach(function (k) {
@@ -11834,6 +11834,39 @@
 						});
 					});
 					draw();
+					// 1.0.42: notifikácie o nových článkoch na webe (podľa rubrík)
+					if (C.artCats && C.artCats.length) {
+						var aw = el('div', 'myc-chips');
+						var picked = (P.art_cats || []).map(Number);
+						var drawCats = function () {
+							aw.querySelectorAll('.myc-chip').forEach(function (b) {
+								var id = +b.dataset.id;
+								b.classList.toggle('on', id ? picked.indexOf(id) >= 0 : !picked.length);
+							});
+							aw.style.display = P.art ? '' : 'none';
+						};
+						[{ id: 0, name: 'Všetky rubriky' }].concat(C.artCats).forEach(function (c) {
+							var b = el('button', 'myc-chip', c.name);
+							b.type = 'button';
+							b.dataset.id = c.id;
+							b.addEventListener('click', function () {
+								if (!c.id) {
+									picked = [];
+								} else if (picked.indexOf(c.id) >= 0) {
+									picked.splice(picked.indexOf(c.id), 1);
+								} else {
+									picked.push(c.id);
+								}
+								P.art_cats = picked.slice();
+								drawCats();
+								touch();
+							});
+							aw.appendChild(b);
+						});
+						srow(c1, 'Nové články na webe', 'Notifikácia o každom novom článku (aj pri zatvorenom chate) – zo všetkých rubrík alebo len z vybraných. Funguje, keď máš zapnuté notifikácie v tomto zariadení.', toggle('art', drawCats));
+						c1.appendChild(aw);
+						drawCats();
+					}
 				}
 				var gb = el('button', 'myc-btn myc-btn2', '🔔 Nastaviť miestnosti');
 				gb.type = 'button';
@@ -11872,7 +11905,7 @@
 				srow(c3, 'Na mobil až keď nie som pri počítači', 'Notifikácia na mobil príde s oneskorením a len vtedy, ak správu medzitým neprečítaš (napr. na počítači).', chips([[0, 'Hneď'], [1, 'Po 1 min'], [5, 'Po 5 min'], [10, 'Po 10 min']], +P.push_delay || 0, function (v) {
 					P.push_delay = v;
 				})).classList.add('wide');
-				defaults(['notify', 'mail_friend', 'mail_pm', 'mail_mention', 'rx_notify', 'friend_on', 'quiet', 'quiet_from', 'quiet_to', 'push_delay']);
+				defaults(['notify', 'mail_friend', 'mail_pm', 'mail_mention', 'rx_notify', 'friend_on', 'quiet', 'quiet_from', 'quiet_to', 'push_delay', 'art', 'art_cats']);
 			} },
 			{ id: 'miestnosti', g: 'Upozornenia', i: '🔕', t: 'Upozornenia z miestností', d: 'Zvončeky a stlmenie všetkých miestností, kanálov a rozhovorov na jednom mieste.', kw: 'zvoncek stlmit stlmene miestnosti kanaly rozhovory upozornenia vsetky spravy predvolene hromadne', b: function () {
 				// stav miestnosti: all = zvonček (každá správa), def = predvolené, mute = stlmená

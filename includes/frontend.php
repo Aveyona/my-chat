@@ -47,6 +47,7 @@ function myc_client_config() {
 		'guestDay' => (int) myc_settings()['guest_day'],
 		'pk'      => $uid && function_exists( 'my_users_pk_enabled' ) && my_users_pk_enabled() ? wp_parse_url( rest_url( 'my-users/v1/pk/' ), PHP_URL_PATH ) : '', // prístupové kľúče (My Users), cesta bez domény
 		'vapid'   => $uid && function_exists( 'myc_vapid' ) && ( $vk = myc_vapid() ) ? $vk['pub'] : '',
+		'artCats' => $uid && function_exists( 'myc_push_art_cats' ) ? myc_push_art_cats() : array(), // 1.0.42: rubriky pre notifikácie o článkoch
 		'sounds'  => function_exists( 'myc_sounds' ) ? myc_sounds() : array(),
 		'synth'   => function_exists( 'myc_synth_defs' ) ? array_map( function ( $d ) { return $d[1]; }, myc_synth_defs() ) : array(),
 		'adminUrl' => current_user_can( 'manage_options' ) ? admin_url( 'admin.php?page=my-chat' ) : '',

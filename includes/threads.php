@@ -64,13 +64,13 @@ function myc_th_sent( $mid, $room, $me, $text, $e2e, $root ) {
 	$men  = array_map( 'intval', (array) ( $GLOBALS['myc_men_uids'] ?? array() ) );
 	// spomenutí @menom vo vlákne: vlastná notifikácia (aj keď vo vlákne ešte nepísali)
 	foreach ( $men as $u ) {
-		myc_push_queue( $u, array( 'title' => '@ ' . $name . ' ťa spomenul vo vlákne · ' . $room['name'], 'body' => $body, 'url' => $url, 'tag' => 'myc-th-' . (int) $root, 'room' => 0, 'mid' => 0 ) );
+		myc_push_queue( $u, array( 'k' => 'thread', 'title' => '@ ' . $name . ' ťa spomenul vo vlákne · ' . $room['name'], 'body' => $body, 'url' => $url, 'tag' => 'myc-th-' . (int) $root, 'room' => 0, 'mid' => 0 ) );
 	}
 	foreach ( $ids as $u ) {
 		if ( $u === (int) $me || in_array( $u, $men, true ) || ! myc_can_read( $room, $u ) || myc_ignored_by( $u, $me ) ) {
 			continue;
 		}
-		myc_push_queue( $u, array( 'title' => '🧵 ' . $name . ' vo vlákne · ' . $room['name'], 'body' => $body, 'url' => myc_push_url( $room['id'] ) . '&thread=' . (int) $root, 'tag' => 'myc-th-' . (int) $root, 'room' => 0, 'mid' => 0 ) );
+		myc_push_queue( $u, array( 'k' => 'thread', 'title' => '🧵 ' . $name . ' vo vlákne · ' . $room['name'], 'body' => $body, 'url' => myc_push_url( $room['id'] ) . '&thread=' . (int) $root, 'tag' => 'myc-th-' . (int) $root, 'room' => 0, 'mid' => 0 ) );
 	}
 }
 
