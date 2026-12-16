@@ -4417,6 +4417,7 @@
 		} else {
 			headTitle.textContent = 'Chat';
 			backBtn.style.visibility = 'hidden';
+			backBtn.style.display = 'none'; // 1.0.36: v zozname miestností miesto pre nápis Chat
 		}
 		syncTabs(box);
 		if (S.tab === 'contacts') {
@@ -9415,7 +9416,7 @@
 		S.olderSeq = (S.olderSeq || 0) + 1;
 		store.set('room', String(id));
 		headTitle.textContent = r ? (r.kind === 'channel' ? (r.icon || '#') + ' ' : '') + r.name : 'Chat';
-		backBtn.style.visibility = 'visible';
+		backBtn.style.visibility = 'visible'; backBtn.style.display = '';
 		infoBtn.style.display = r && (r.kind !== 'room' || (S.me && !S.me.guest)) ? '' : 'none';
 		findBtn.style.display = r && !r.e2ee ? '' : 'none';
 		syncBell();
@@ -10372,7 +10373,7 @@
 		downB.classList.remove('on');
 		msgList = null;
 		headTitle.textContent = 'Nastavenia';
-		backBtn.style.visibility = 'visible';
+		backBtn.style.visibility = 'visible'; backBtn.style.display = '';
 		foot.style.display = 'none';
 		root.classList.add('myc-setmode');
 		if (APP) {
@@ -12743,7 +12744,7 @@
 			setNav.innerHTML = '';
 		}
 		headTitle.textContent = title;
-		backBtn.style.visibility = 'visible';
+		backBtn.style.visibility = 'visible'; backBtn.style.display = '';
 		foot.style.display = 'none';
 		if (APP) {
 			root.classList.remove('side-open');

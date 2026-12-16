@@ -15,6 +15,10 @@
 .myc-head .myc-home img { width: 22px; height: 22px; border-radius: 4px; display: block; }
 .myc-head .myc-home:hover img { filter: brightness(1.15); }
 .myc-root:not(.myc-app) .myc-head .myc-home + b { cursor: pointer; }
+/* 1.0.36: v bubline je v hlavičke veľa tlačidiel – užšie medzery, nápis Chat sa nesmie stratiť */
+.myc-root:not(.myc-app) .myc-head { gap: 4px; padding: 10px 8px; }
+.myc-root:not(.myc-app) .myc-head b { min-width: 36px; }
+.myc-root:not(.myc-app) .myc-head button { padding: 2px 4px; }
 .myc-head button { background: none; border: 0; color: var(--myc-dim); cursor: pointer; font-size: 18px; padding: 2px 6px; border-radius: 6px; line-height: 1; }
 .myc-head button:hover { color: var(--myc-text); background: #ffffff12; }
 .myc-full { color: var(--myc-dim); text-decoration: none; font-size: 18px; padding: 2px 6px; border-radius: 6px; line-height: 1; }

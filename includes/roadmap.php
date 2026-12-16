@@ -118,6 +118,7 @@ function myc_roadmap() {
 /** Denník zmien: verzia, dátum, zmena (najnovšie navrchu). */
 function myc_changelog() {
 	return array(
+		array( '1.0.36', '16. 12. 2026', 'Bublina chatu: po prihlásení sa pre veľa tlačidiel v hlavičke stratil nápis „Chat“. Užšie medzery, v zozname miestností sa skryje šípka späť – nápis s ikonkou je vždy vidieť.' ),
 		array( '1.0.35', '16. 12. 2026', 'Bublina chatu na stránke: v hlavičke je pred nápisom „Chat“ malá ikonka H – odkaz na celý chat (chat.hedlajner.sk); v zozname miestností vedie na celý chat aj samotný nápis „Chat“.' ),
 		array( '1.0.34', '14. 12. 2026', 'Bublina chatu na stránke: pole na písanie bolo pri úzkom okne chatu na širokej obrazovke stlačené na pár pixelov vedľa tlačidiel. Teraz sa podľa šírky okna chatu (nie obrazovky) dá pole na celú šírku a tlačidlá pod neho, ako na mobile.' ),
 		array( '1.0.33', '12. 12. 2026', 'Hovory: jeden server LiveKit môžu zdieľať viaceré weby – predpona názvov hovorov MYC_LK_PREFIX (predvolene myc, Hedlajner bez zmeny). API jadra 2: vstupenky a správa hovoru pre nadstavby (myc_api_lk_token, myc_api_lk) – použije My Meet.' ),
