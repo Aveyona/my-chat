@@ -13,7 +13,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 /** Hlásenia: id => [ popis, predvolený text ]. */
 function myc_ann_lines() {
 	return array(
-		'welcome'    => array( 'Vstúpil si do hovoru', 'Vitaj v miestnosti.' ),
+		'welcome'    => array( 'Vstúpil si do hovoru (hosť alebo mená vypnuté)', 'Vitaj.' ),
+		'welcome_name' => array( 'Vstúpil si do hovoru – prihlásený, {meno} sa nahradí tvojím menom', 'Vitaj, {meno}.' ),
+		'alone'      => array( 'Vstúpil si a v hovore nikto nie je', 'Si tu zatiaľ sám.' ),
+		'alone_left' => array( 'Posledný ostatný odišiel – ostal si sám', 'Ostal si v hovore sám.' ),
 		'join'       => array( 'Niekto vošiel (hosť alebo mená vypnuté)', 'Niekto vošiel do miestnosti.' ),
 		'leave'      => array( 'Niekto odišiel (hosť alebo mená vypnuté)', 'Niekto odišiel z miestnosti.' ),
 		'join_name'  => array( 'Prihlásený vošiel – {meno} sa nahradí menom', 'Prichádza {meno}.' ),
@@ -21,6 +24,12 @@ function myc_ann_lines() {
 		'mic_off'    => array( 'Vypol si mikrofón', 'Mikrofón vypnutý.' ),
 		'mic_on'     => array( 'Zapol si mikrofón', 'Mikrofón zapnutý.' ),
 		'screen'     => array( 'Spustil si zdieľanie obrazovky', 'Zdieľanie obrazovky spustené.' ),
+		'screen_off' => array( 'Ukončil si zdieľanie obrazovky', 'Zdieľanie obrazovky ukončené.' ),
+		'share'      => array( 'Niekto iný začal zdieľať obrazovku (hosť alebo mená vypnuté)', 'Niekto zdieľa obrazovku.' ),
+		'share_name' => array( 'Prihlásený začal zdieľať obrazovku – {meno} sa nahradí menom', '{meno} zdieľa obrazovku.' ),
+		'cam_on'     => array( 'Zapol si kameru', 'Kamera zapnutá.' ),
+		'cam_off'    => array( 'Vypol si kameru', 'Kamera vypnutá.' ),
+		'ring'       => array( 'Zazvonil si ostatným', 'Volám ostatných.' ),
 		'lost'       => array( 'Spojenie sa prerušilo', 'Bol si odpojený.' ),
 		'back'       => array( 'Spojenie sa obnovilo', 'Spojenie obnovené.' ),
 		'end'        => array( 'Hovor skončil (odchod, ukončenie pre všetkých)', 'Hovor bol ukončený. Dovidenia.' ),
@@ -186,7 +195,15 @@ add_action( 'rest_api_init', function () {
 				return array( 'join' => '', 'leave' => '' );
 			}
 			$out = array();
-			foreach ( array( 'join', 'leave' ) as $k ) {
+			// 1.0.51: aj privítanie a zdieľanie obrazovky s menom; vítanie len pre seba
+			$keys = array( 'join', 'leave', 'share' );
+			if ( get_current_user_id() === $uid ) {
+				$keys[] = 'welcome';
+			}
+			foreach ( $keys as $k ) {
+				if ( empty( $c['text'][ $k . '_name' ] ) ) {
+					continue;
+				}
 				$t   = str_replace( '{meno}', $n, $c['text'][ $k . '_name' ] );
 				$has = myc_ann_file( 'u' . $uid . '-' . $k, $t, false );
 				if ( ! $has ) {

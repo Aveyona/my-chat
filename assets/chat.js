@@ -2222,14 +2222,23 @@
 				} else if (c === 'cam') {
 					if (!lp.isCameraEnabled && Dev.on('cam_prev') && Dev.md) {
 						camPreview(function (id) {
-							lp.setCameraEnabled(true, id ? { deviceId: id } : undefined).then(render, fail);
+							lp.setCameraEnabled(true, id ? { deviceId: id } : undefined).then(function () {
+								C2.ann.say('cam_on'); // 1.0.51
+								render();
+							}, fail);
 						});
 					} else {
-						lp.setCameraEnabled(!lp.isCameraEnabled, !lp.isCameraEnabled && Dev.get('cam') ? { deviceId: Dev.get('cam') } : undefined).then(render, fail);
+						lp.setCameraEnabled(!lp.isCameraEnabled, !lp.isCameraEnabled && Dev.get('cam') ? { deviceId: Dev.get('cam') } : undefined).then(function () {
+							C2.ann.say(lp.isCameraEnabled ? 'cam_on' : 'cam_off'); // 1.0.51
+							render();
+						}, fail);
 					}
 				} else if (c === 'scr') {
 					if (lp.isScreenShareEnabled) {
-						lp.setScreenShareEnabled(false).then(render, fail);
+						lp.setScreenShareEnabled(false).then(function () {
+							C2.ann.say('screen_off'); // 1.0.51
+							render();
+						}, fail);
 					} else {
 						scrMenu(b, lp, fail);
 					}
@@ -2250,6 +2259,9 @@
 				} else if (c === 'ring') {
 					b.disabled = true;
 					api('voice/ring', { method: 'POST', body: { room: C2.rid, v: C2.vk } }).then(function (d) {
+						if (d.n) {
+							C2.ann.say('ring'); // 1.0.51
+						}
 						toast(d.n ? '🔔 Zvoní ' + d.n + (d.n === 1 ? ' človeku' : ' ľuďom') + '.' : 'Nie je komu zvoniť (všetci sú v hovore alebo majú kanál stlmený).');
 					}, function (er) {
 						toast(er.message);
@@ -2409,6 +2421,15 @@
 				rm.on(E.ParticipantDisconnected, function (p) {
 					callSnd('snd_join', 'leave');
 					C2.ann.person(p, 'leave');
+					if (rm.remoteParticipants && !rm.remoteParticipants.size) {
+						C2.ann.say('alone_left'); // 1.0.51
+					}
+				});
+				// 1.0.51: niekto iný začal zdieľať obrazovku
+				rm.on(E.TrackPublished, function (pub, p) {
+					if (pub && pub.source === LK.Track.Source.ScreenShare) {
+						C2.ann.person(p, 'share');
+					}
 				});
 				if (E.Reconnecting) {
 					rm.on(E.Reconnecting, function () {
@@ -2480,7 +2501,11 @@
 					return kp ? ckStart(rm, kp, rid, C2.vk) : null;
 				}).then(function () {
 					rm.startAudio();
-					C2.ann.say('welcome');
+					// 1.0.51: „Vitaj, Meno.“ (hosť „Vitaj.“) a keď nikto nie je, „Si tu zatiaľ sám.“
+					C2.ann.person({ identity: S.me && !S.me.guest ? 'u' + S.me.id : '' }, 'welcome');
+					if (!(rm.remoteParticipants && rm.remoteParticipants.size)) {
+						C2.ann.say('alone');
+					}
 					if (pttOn()) {
 						toast('Stlač a hovor: drž ' + Dev.keyName(Dev.pttKey()) + ' alebo tlačidlo 🎙 Drž a hovor.');
 						return micOn(rm.localParticipant, true).then(function () {

@@ -118,6 +118,7 @@ function myc_roadmap() {
 /** Denník zmien: verzia, dátum, zmena (najnovšie navrchu). */
 function myc_changelog() {
 	return array(
+		array( '1.0.51', '18. 12. 2026', 'Hlásenia v hovoroch: privítanie s menom („Vitaj, Robertson.“, hosť „Vitaj.“) a nové hlásenia – si tu zatiaľ sám, ostal si v hovore sám, kamera zapnutá/vypnutá, zdieľanie obrazovky ukončené, Meno zdieľa obrazovku, volám ostatných (Zazvoniť).' ),
 		array( '1.0.50', '17. 12. 2026', 'Po stlačení Odísť z hovoru zmizneš zo zoznamu „v hovore“ pri miestnosti hneď (predtým ešte chvíľu svietil, kým to zistil server).' ),
 		array( '1.0.49', '17. 12. 2026', 'Pruh s dátumom (Dnes, Včera…) je pri posúvaní vždy navrchu – správa pod myšou ho už neprekryje.' ),
 		array( '1.0.48', '17. 12. 2026', 'Pozvánka rovno do hlasového kanála miestnosti: odkaz chat.hedlajner.sk/m/názov?hlas (v ⓘ Info o miestnosti pod pozvánkou) otvorí miestnosť a pripojí do hlasu; neprihlásený sa najprv prihlási a vráti sa.' ),
