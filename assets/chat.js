@@ -1116,6 +1116,26 @@
 		api('prefs', { method: 'POST', body: { bells: list } }).catch(function () {});
 	};
 	// hlasové kanály: hovor, video a zdieľanie obrazovky cez LiveKit (live.hedlajner.sk); hovor beží aj pri prepnutí miestnosti
+	// 1.0.50: kým server nezistí odchod z hovoru (do ~30 s), nezobrazovať ma v ňom
+	var voiceLeftApply = function () {
+		var L = S.voiceLeft;
+		if (!L || !S.voice || !S.me) {
+			return;
+		}
+		if (Date.now() - L.t > 30000) {
+			S.voiceLeft = null;
+			return;
+		}
+		var byRoom = S.voice[L.rid];
+		if (byRoom && byRoom[L.vk]) {
+			byRoom[L.vk] = byRoom[L.vk].filter(function (p) {
+				return +p.id !== +S.me.id;
+			});
+			if (!byRoom[L.vk].length) {
+				delete byRoom[L.vk];
+			}
+		}
+	};
 	var Call = (function () {
 		var C2 = { room: null, rid: 0, vk: '', name: '', box: null, audio: null, busy: false, deaf: false };
 		// hlasitosť jednotlivých ľudí v hovore (0 až 100 %), uložená v prehliadači podľa účtu
@@ -2284,6 +2304,11 @@
 			if (pipWin) {
 				pipWin.close();
 			}
+			// 1.0.50: po odchode zmiznem zo zoznamu „v hovore“ hneď (server to uvidí o pár sekúnd neskôr)
+			if (C2.rid && S.me) {
+				S.voiceLeft = { rid: C2.rid, vk: C2.vk, t: Date.now() };
+				voiceLeftApply();
+			}
 			var rm = C2.room;
 			C2.room = null;
 			C2.rid = 0;
@@ -2301,6 +2326,7 @@
 			C2.sync();
 		};
 		C2.join = function (rid, vk) {
+			S.voiceLeft = null; // 1.0.50
 			var r = roomById(rid);
 			if (!r || C2.busy) {
 				return;
@@ -15962,6 +15988,7 @@
 			}
 			S.friends = d.friends || [];
 			S.voice = d.voice || {};
+			voiceLeftApply();
 			if (APP && S.rooms && S.rooms.length) {
 				Panes.restore();
 				Panes.tick();
