@@ -118,6 +118,7 @@ function myc_roadmap() {
 /** Denník zmien: verzia, dátum, zmena (najnovšie navrchu). */
 function myc_changelog() {
 	return array(
+		array( '1.0.48', '17. 12. 2026', 'Pozvánka rovno do hlasového kanála miestnosti: odkaz chat.hedlajner.sk/m/názov?hlas (v ⓘ Info o miestnosti pod pozvánkou) otvorí miestnosť a pripojí do hlasu; neprihlásený sa najprv prihlási a vráti sa.' ),
 		array( '1.0.47', '17. 12. 2026', 'Pozvánka do miestnosti: v ⓘ Info o miestnosti je odkaz chat.hedlajner.sk/m/názov (Kopírovať, Zdieľať, e-mail, SMS). Kto naň klikne, otvorí sa mu chat rovno v tej miestnosti; neprihlásený (pri miestnosti, ktorú hostia nečítajú) dostane prihlásenie alebo registráciu s návratom do miestnosti. Pri zdieľaní sa ukáže názov a popis miestnosti.' ),
 		array( '1.0.46', '17. 12. 2026', 'Pre doplnky: akcia myc_room_opened (prihlásený má otvorenú miestnosť – privítanie asistenta) a textové nastavenia miestnosti pre správcu (pokyny pre asistenta, text privítania).' ),
 		array( '1.0.45', '17. 12. 2026', 'Pre doplnky (asistent My Hermes): nastavenia miestnosti pre správcu v Info o miestnosti/kanáli (filtre myc_room_admin_opts a myc_room_admin_opt_set, REST channels/ID/xopts) a skrytie používateľa v ponuke @ a pri hľadaní ľudí (filter myc_hide_user) – asistent sa ponúka len tam, kde je zapnutý.' ),

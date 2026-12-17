@@ -15111,6 +15111,20 @@
 				rsms.href = 'sms:?&body=' + encodeURIComponent(rText);
 				rb.appendChild(rsms);
 				rs.appendChild(rb);
+				if (r.voices && r.voices.length) {
+					// 1.0.48: odkaz rovno do hlasového kanála (prvý hlas miestnosti)
+					var vLink = rLink + '?hlas';
+					var vin = el('input', 'myc-in');
+					vin.readOnly = true;
+					vin.value = vLink;
+					rs.appendChild(el('small', 'myc-hint', '🎙️ Rovno do hlasu (' + r.voices[0].n + '):'));
+					rs.appendChild(vin);
+					var vb = el('div', 'myc-up');
+					vBtn(vb, 'Kopírovať odkaz do hlasu', 'myc-btn2', function () {
+						copyText(vLink);
+					});
+					rs.appendChild(vb);
+				}
 				rs.appendChild(el('small', 'myc-hint', 'Kto klikne na odkaz, otvorí sa mu chat rovno v tejto miestnosti. Kto nemá účet, prihlási sa alebo zaregistruje a vráti sa sem.'));
 			}
 			if (r.rules && r.rules.length) {
@@ -16268,7 +16282,7 @@
 				box.appendChild(bar);
 			});
 		} else {
-			S.startUrl = '?room=' + C.roomLink.id;
+			S.startUrl = '?room=' + C.roomLink.id + (C.roomLink.call ? '&call=1' : '');
 			try {
 				history.replaceState(null, '', location.pathname.replace(/m\/[^/]+\/?$/, ''));
 			} catch (e) {}

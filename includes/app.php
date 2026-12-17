@@ -55,7 +55,7 @@ add_action( 'wp_loaded', function () {
 		// 1.0.47: pozvánka do miestnosti na hlavnom webe: hedlajner.sk/my-chat/m/slug
 		if ( preg_match( '#^' . preg_quote( untrailingslashit( myc_app_path() ), '#' ) . '/m/([a-z0-9-]{2,60})/?$#i', $path, $mm ) ) {
 			if ( get_option( 'myc_subdomain_ok' ) ) {
-				wp_redirect( myc_app_url() . 'm/' . strtolower( $mm[1] ), 302 ); // phpcs:ignore WordPress.Security.SafeRedirect.wp_redirect_wp_redirect
+				wp_redirect( myc_app_url() . 'm/' . strtolower( $mm[1] ) . ( isset( $_GET['hlas'] ) ? '?hlas' : '' ), 302 ); // phpcs:ignore WordPress.Security.SafeRedirect.wp_redirect_wp_redirect,WordPress.Security.NonceVerification
 				exit;
 			}
 			myc_render_app( '', 0, myc_room_by_slug( $mm[1] ) );
@@ -302,15 +302,16 @@ function myc_render_app( $join = '', $profile = 0, $room = null ) {
 	}
 	if ( $room ) {
 		// 1.0.47: pozvánka do miestnosti – po načítaní sa otvorí; neprihlásený dostane prihlásenie s návratom sem
-		$cfg['roomLink'] = array( 'id' => (int) $room['id'], 'name' => (string) $room['name'], 'guest' => (int) $room['guest_read'] );
+		$call            = isset( $_GET['hlas'] ); // phpcs:ignore WordPress.Security.NonceVerification -- 1.0.48: ?hlas = rovno do hlasového kanála
+		$cfg['roomLink'] = array( 'id' => (int) $room['id'], 'name' => (string) $room['name'], 'guest' => $call ? 0 : (int) $room['guest_read'], 'call' => $call );
 		$meta            = array(
-			'title' => 'Pozvánka do miestnosti ' . $room['name'] . ' · Chat Hedlajner',
+			'title' => ( isset( $_GET['hlas'] ) ? 'Pozvánka do hlasového kanála v miestnosti ' : 'Pozvánka do miestnosti ' ) . $room['name'] . ' · Chat Hedlajner', // phpcs:ignore WordPress.Security.NonceVerification
 			'desc'  => '' !== (string) $room['descr'] ? (string) $room['descr'] : 'Pridaj sa do debaty v miestnosti ' . $room['name'] . ' na chate Hedlajner.',
 			'img'   => (string) get_site_icon_url( 512 ),
 			'url'   => myc_room_invite_url( $room ),
 		);
 	}
-	$back         = $pu ? myc_profile_url( $profile ) : ( $room ? myc_room_invite_url( $room ) : myc_app_url() . ( $join ? 'k/' . $join : '' ) );
+	$back         = $pu ? myc_profile_url( $profile ) : ( $room ? myc_room_invite_url( $room ) . ( ! empty( $cfg['roomLink']['call'] ) ? '?hlas' : '' ) : myc_app_url() . ( $join ? 'k/' . $join : '' ) );
 	$cfg['logout'] = is_user_logged_in() ? wp_specialchars_decode( wp_logout_url( myc_app_url() ) ) : '';
 	$cfg['login'] = function_exists( 'my_users_login_page_url' ) ? my_users_login_page_url( array( 'redirect_to' => rawurlencode( $back ) ) ) : wp_login_url( $back );
 	$icon        = get_site_icon_url( 192 );
