@@ -89,7 +89,7 @@ function myc_rest_preview( WP_REST_Request $req ) {
 		return new WP_Error( 'myc_pv', 'Správa neexistuje.', array( 'status' => 404 ) );
 	}
 	$fresh = $req->get_param( 'fresh' ) && current_user_can( 'manage_options' ); // správca: náhľad nanovo (diagnostika)
-	if ( is_array( $c ) && ! $fresh ) {
+	if ( is_array( $c ) && ! $fresh && myc_pv_files_ok( $c ) ) {
 		return array( 'items' => $c );
 	}
 	if ( $fresh ) {
@@ -120,11 +120,27 @@ function myc_rest_preview( WP_REST_Request $req ) {
 	return $fresh ? array( 'items' => $items, 'dbg' => $GLOBALS['myc_pv_dbg'] ) : array( 'items' => $items );
 }
 
+/**
+ * 1.0.44: je obrázok náhľadu ešte na disku? Upratovanie maže obrázky staršie ako 30 dní – náhľad, ktorý naň ukazuje
+ * (napr. stále ten istý obrázok webu pri dennom vtipe), sa potom vytvorí znova, namiesto prázdneho rámčeka.
+ */
+function myc_pv_files_ok( $items ) {
+	$u   = wp_upload_dir();
+	$pre = $u['baseurl'] . '/my-chat-media/ext/';
+	foreach ( (array) $items as $it ) {
+		$img = is_array( $it ) ? (string) ( $it['img'] ?? '' ) : '';
+		if ( $img && 0 === strpos( $img, $pre ) && ! is_file( $u['basedir'] . '/my-chat-media/ext/' . basename( $img ) ) ) {
+			return false;
+		}
+	}
+	return true;
+}
+
 /** Náhľad jednej adresy (cache 7 dní, aj neúspech – nech sa to neskúša stále dookola). */
 function myc_pv_url( $url ) {
 	$key = 'myc_pvu2_' . md5( $url );
 	$c   = get_transient( $key );
-	if ( false !== $c ) {
+	if ( false !== $c && ( ! $c || myc_pv_files_ok( array( $c ) ) ) ) {
 		return $c ? $c : myc_pv_fallback( $url );
 	}
 	// najviac 120 nových sťahovaní za hodinu pre celý web
@@ -324,6 +340,7 @@ function myc_pv_store( $bin ) {
 			}
 		}
 	} else {
+		@touch( $path ); // phpcs:ignore – 1.0.44: používaný obrázok (napr. logo webu v každom dennom vtipe) upratovanie nezmaže
 		$si = @getimagesize( $path ); // phpcs:ignore
 		if ( $si ) {
 			$w = (int) $si[0];

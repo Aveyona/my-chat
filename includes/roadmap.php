@@ -118,6 +118,7 @@ function myc_roadmap() {
 /** Denník zmien: verzia, dátum, zmena (najnovšie navrchu). */
 function myc_changelog() {
 	return array(
+		array( '1.0.44', '17. 12. 2026', 'Náhľady odkazov: pri dennom vtipe (odkaz na hedlajner.sk/vtipy) bol prázdny rámček namiesto obrázka – upratovanie zmazalo obrázok starší ako 30 dní, hoci ho náhľady stále používali. Používaný obrázok sa teraz neodmaže a náhľad s chýbajúcim obrázkom sa vytvorí znova.' ),
 		array( '1.0.43', '17. 12. 2026', 'Mobil: lišta prehrávača videa sa na úzkom displeji nezmestila (rýchlosť, obraz v obraze a celá obrazovka boli mimo). Teraz sa podľa šírky prehrávača skryjú menej dôležité tlačidlá: najprv ±10 s, potom obraz v obraze a hlasitosť, pri najužšom aj čas – celá obrazovka a rýchlosť ostanú vždy.' ),
 		array( '1.0.42', '17. 12. 2026', 'Notifikácie: doručuje ich služba webpush na serveri Hetzner (všetkým zariadeniam naraz, opakovanie pri výpadku; web ich zašifruje a podpíše, kľúče ostávajú na webe; pri výpadku servera posiela web sám). Nové: notifikácie o nových článkoch na webe (Nastavenia → Upozornenia, všetky alebo vybrané rubriky, s obrázkom; klik otvorí článok). V administrácii My Chat → Notifikácie: odbery podľa zariadení, stav servera, záznam odoslaní, prehľad po dňoch a skúšobná notifikácia.' ),
 		array( '1.0.41', '16. 12. 2026', 'Ponuka @ aj pre hostí: hosť v nej vidí asistenta (napr. Hedlajner) a správcov webu (filter myc_mention_guest_users), nikoho iného.' ),
