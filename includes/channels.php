@@ -323,6 +323,10 @@ add_action( 'rest_api_init', function () {
 		array( 'methods' => 'DELETE', 'callback' => 'myc_rest_channel_delete', 'permission_callback' => $user ),
 	) );
 	register_rest_route( $ns, '/channels/(?P<id>\d+)/(?P<act>join|leave|kick|role|mute|invite)', array( 'methods' => 'POST', 'callback' => 'myc_rest_channel_act', 'permission_callback' => $user ) );
+	register_rest_route( $ns, '/channels/(?P<id>\d+)/xopts', array( // 1.0.45: nastavenia miestnosti od doplnkov (napr. asistent My Hermes) – len správca
+		array( 'methods' => 'GET', 'callback' => 'myc_rest_xopts', 'permission_callback' => function () { return current_user_can( 'manage_options' ); } ),
+		array( 'methods' => 'POST', 'callback' => 'myc_rest_xopts', 'permission_callback' => function () { return current_user_can( 'manage_options' ); } ),
+	) );
 	register_rest_route( $ns, '/join', array( 'methods' => 'POST', 'callback' => 'myc_rest_join_code', 'permission_callback' => $user ) );
 	register_rest_route( $ns, '/dm', array( 'methods' => 'POST', 'callback' => 'myc_rest_dm', 'permission_callback' => $user ) );
 	register_rest_route( $ns, '/block', array( 'methods' => 'POST', 'callback' => 'myc_rest_block', 'permission_callback' => $user ) );
@@ -1144,6 +1148,25 @@ function myc_rest_friend( WP_REST_Request $req ) {
 	return rest_ensure_response( array( 'friend' => in_array( $who, $f, true ) ) );
 }
 
+/**
+ * 1.0.45: nastavenia miestnosti od doplnkov (prepínače pre správcu v Info o miestnosti/kanáli).
+ * Filter myc_room_admin_opts: [ [ key, label, desc, on, needs? ] ]; zmena: filter myc_room_admin_opt_set → true.
+ */
+function myc_rest_xopts( WP_REST_Request $req ) {
+	$uid  = get_current_user_id();
+	$room = myc_room( (int) $req['id'] );
+	if ( ! $room || 'dm' === $room['kind'] ) {
+		return myc_err( 'myc_none', 'Miestnosť neexistuje.', 404 );
+	}
+	if ( 'POST' === $req->get_method() ) {
+		$key = sanitize_key( (string) $req->get_param( 'key' ) );
+		if ( ! apply_filters( 'myc_room_admin_opt_set', false, $room, $key, (bool) $req->get_param( 'on' ), $uid ) ) {
+			return myc_err( 'myc_none', 'Toto nastavenie neexistuje.' );
+		}
+	}
+	return rest_ensure_response( array( 'opts' => array_values( (array) apply_filters( 'myc_room_admin_opts', array(), $room, $uid ) ) ) );
+}
+
 /** Hľadanie používateľov stránky podľa mena (na pridanie priateľa), najviac 10. */
 function myc_rest_users( WP_REST_Request $req ) {
 	global $wpdb;
@@ -1158,7 +1181,7 @@ function myc_rest_users( WP_REST_Request $req ) {
 	$on   = array_flip( array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( 'SELECT user_id FROM ' . myc_t( 'presence' ) . ' WHERE seen >= %d', time() - MYC_ONLINE ) ) ) );
 	$out  = array();
 	foreach ( array_unique( array_map( 'intval', (array) $ids ) ) as $u ) {
-		if ( $u === $me ) {
+		if ( $u === $me || apply_filters( 'myc_hide_user', false, $u, $me, null ) ) { // 1.0.45: doplnok môže používateľa skryť (napr. asistent)
 			continue;
 		}
 		$c           = myc_contact_out( $u, $on );
@@ -1187,7 +1210,7 @@ function myc_rest_mention( WP_REST_Request $req ) {
 		$ids = array_merge( (array) apply_filters( 'myc_mention_users', array(), 0, $room ), (array) apply_filters( 'myc_mention_guest_users', get_users( array( 'role' => 'administrator', 'fields' => 'ID', 'number' => 5 ) ), $room ) );
 		$out = array();
 		foreach ( array_unique( array_map( 'intval', $ids ) ) as $u ) {
-			if ( ! $u || ! get_userdata( $u ) ) {
+			if ( ! $u || ! get_userdata( $u ) || apply_filters( 'myc_hide_user', false, $u, 0, $room ) ) {
 				continue;
 			}
 			$c        = myc_contact_out( $u, $on );
@@ -1211,7 +1234,7 @@ function myc_rest_mention( WP_REST_Request $req ) {
 	$seen = array();
 	foreach ( $ids as $u ) {
 		$u = (int) $u;
-		if ( ! $u || $u === $me || isset( $seen[ $u ] ) || ! get_userdata( $u ) ) {
+		if ( ! $u || $u === $me || isset( $seen[ $u ] ) || ! get_userdata( $u ) || apply_filters( 'myc_hide_user', false, $u, $me, $room ) ) {
 			continue;
 		}
 		$seen[ $u ] = 1;

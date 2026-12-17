@@ -14969,6 +14969,47 @@
 			inner.appendChild(el('p', 'myc-hint', e.message));
 		});
 	};
+	// 1.0.45: nastavenia miestnosti od doplnkov pre správcu (napr. asistent v tejto miestnosti – My Hermes)
+	var xoptSec = function (box, id) {
+		var holder = el('div');
+		box.appendChild(holder);
+		var draw = function (d) {
+			holder.innerHTML = '';
+			if (!d || !d.opts || !d.opts.length) {
+				return;
+			}
+			var sx = vSec(holder, '🤖 Asistent (správca)');
+			var st = {};
+			d.opts.forEach(function (o) {
+				st[o.key] = !!o.on;
+			});
+			d.opts.forEach(function (o) {
+				var lb = el('label', 'myc-chk');
+				var cb = el('input');
+				cb.type = 'checkbox';
+				cb.checked = !!o.on;
+				cb.disabled = !!(o.needs && !st[o.needs]);
+				lb.appendChild(cb);
+				lb.appendChild(document.createTextNode(' ' + o.label));
+				sx.appendChild(lb);
+				if (o.desc) {
+					sx.appendChild(el('small', 'myc-hint', o.desc));
+				}
+				cb.addEventListener('change', function () {
+					cb.disabled = true;
+					api('channels/' + id + '/xopts', { method: 'POST', body: { key: o.key, on: cb.checked ? 1 : 0 } }).then(function (d2) {
+						draw(d2);
+						toast('Uložené.');
+					}, function (e) {
+						cb.disabled = false;
+						cb.checked = !cb.checked;
+						toast(e.message);
+					});
+				});
+			});
+		};
+		api('channels/' + id + '/xopts').then(draw, function () {});
+	};
 	var openRoomInfo = function (id) {
 		var r = roomById(id);
 		openView('Info', function (box) {
@@ -15030,6 +15071,7 @@
 				topicSec(box);
 			}
 			if (S.me && S.me.admin) {
+				xoptSec(box, id);
 				slowSec(box, id, r.slow || 0);
 				txoSec(box, id, r.txo || 0);
 				e2pvSec(box, id);
@@ -15099,6 +15141,9 @@
 				hd.appendChild(nm);
 				box.appendChild(hd);
 				voiceSec(box, roomById(id));
+				if (S.me && S.me.admin && d.kind === 'channel') {
+					xoptSec(box, id); // 1.0.45
+				}
 				// vlastnosti
 				var s1 = vSec(box, 'Vlastnosti');
 				var props = el('ul', 'myc-props');
