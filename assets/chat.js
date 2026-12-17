@@ -2502,10 +2502,7 @@
 				}).then(function () {
 					rm.startAudio();
 					// 1.0.51: „Vitaj, Meno.“ (hosť „Vitaj.“) a keď nikto nie je, „Si tu zatiaľ sám.“
-					C2.ann.person({ identity: S.me && !S.me.guest ? 'u' + S.me.id : '' }, 'welcome');
-					if (!(rm.remoteParticipants && rm.remoteParticipants.size)) {
-						C2.ann.say('alone');
-					}
+					C2.ann.welcome(!(rm.remoteParticipants && rm.remoteParticipants.size));
 					if (pttOn()) {
 						toast('Stlač a hovor: drž ' + Dev.keyName(Dev.pttKey()) + ' alebo tlačidlo 🎙 Drž a hovor.');
 						return micOn(rm.localParticipant, true).then(function () {
@@ -2636,7 +2633,7 @@
 			}
 		}, 600);
 		// 0.99.9: hlasové hlásenia v hovore (nahrávky z My Chat → Hlásenia v hovoroch); vo vysielačke nie
-		var Ann = { d: null, q: [], busy: false, names: {} };
+		var Ann = { d: null, q: [], busy: false, names: {}, gate: Promise.resolve() };
 		Ann.load = function () {
 			if (Ann.d) {
 				return Promise.resolve(Ann.d);
@@ -2681,14 +2678,14 @@
 			Ann.next();
 		};
 		Ann.say = function (id) {
-			Ann.load().then(function (d) {
+			Ann.gate.then(Ann.load).then(function (d) {
 				if (d.on && d.urls) {
 					Ann.play(d.urls[id]);
 				}
 			});
 		};
 		Ann.person = function (p, k) {
-			Ann.load().then(function (d) {
+			Ann.gate.then(Ann.load).then(function (d) {
 				if (!d.on) {
 					return;
 				}
@@ -2706,6 +2703,28 @@
 					Ann.play((x && x[k]) || d.urls[k]);
 				});
 			});
+		};
+		// 1.0.52: privítanie vždy prvé – ostatné hlásenia počkajú, kým sa zaradí (meno sa môže chvíľu načítavať)
+		Ann.welcome = function (alone) {
+			var me = S.me && !S.me.guest ? S.me.id : 0;
+			Ann.gate = Ann.load().then(function (d) {
+				if (!d.on) {
+					return;
+				}
+				var nm = me && d.names ? (Ann.names[me] || (Ann.names[me] = api('ann/name/' + me).catch(function () {
+					return {};
+				}))) : Promise.resolve({});
+				return Promise.race([nm, new Promise(function (res) {
+					setTimeout(function () {
+						res({});
+					}, 5000);
+				})]).then(function (x) {
+					Ann.play((x && x.welcome) || d.urls.welcome);
+					if (alone) {
+						Ann.play(d.urls.alone);
+					}
+				});
+			}).catch(function () {});
 		};
 		C2.ann = Ann;
 		// 0.99.13: kým je v hovore video, panely bez rozmazania pozadia (rozmazanie nad pohyblivým videom zaťaží procesor a grafiku)
