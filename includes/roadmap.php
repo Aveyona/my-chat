@@ -118,6 +118,7 @@ function myc_roadmap() {
 /** Denník zmien: verzia, dátum, zmena (najnovšie navrchu). */
 function myc_changelog() {
 	return array(
+		array( '1.0.49', '17. 12. 2026', 'Pruh s dátumom (Dnes, Včera…) je pri posúvaní vždy navrchu – správa pod myšou ho už neprekryje.' ),
 		array( '1.0.48', '17. 12. 2026', 'Pozvánka rovno do hlasového kanála miestnosti: odkaz chat.hedlajner.sk/m/názov?hlas (v ⓘ Info o miestnosti pod pozvánkou) otvorí miestnosť a pripojí do hlasu; neprihlásený sa najprv prihlási a vráti sa.' ),
 		array( '1.0.47', '17. 12. 2026', 'Pozvánka do miestnosti: v ⓘ Info o miestnosti je odkaz chat.hedlajner.sk/m/názov (Kopírovať, Zdieľať, e-mail, SMS). Kto naň klikne, otvorí sa mu chat rovno v tej miestnosti; neprihlásený (pri miestnosti, ktorú hostia nečítajú) dostane prihlásenie alebo registráciu s návratom do miestnosti. Pri zdieľaní sa ukáže názov a popis miestnosti.' ),
 		array( '1.0.46', '17. 12. 2026', 'Pre doplnky: akcia myc_room_opened (prihlásený má otvorenú miestnosť – privítanie asistenta) a textové nastavenia miestnosti pre správcu (pokyny pre asistenta, text privítania).' ),
