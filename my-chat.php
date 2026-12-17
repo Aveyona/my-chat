@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const MYC_VERSION = '1.0.46';
+const MYC_VERSION = '1.0.47';
 define( 'MYC_DIR', plugin_dir_path( __FILE__ ) );
 define( 'MYC_URL', plugin_dir_url( __FILE__ ) );
 define( 'MYC_FILE', __FILE__ );
