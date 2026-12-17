@@ -15086,6 +15086,33 @@
 			}
 			s1.appendChild(ul);
 			voiceSec(box, r);
+			// 1.0.47: pozvánka do miestnosti (odkaz chat.hedlajner.sk/m/slug)
+			if (r.slug && C.appUrl && !r.secret) {
+				var rLink = C.appUrl + 'm/' + r.slug;
+				var rs = vSec(box, 'Pozvať do miestnosti');
+				var rin = el('input', 'myc-in');
+				rin.readOnly = true;
+				rin.value = rLink;
+				rs.appendChild(rin);
+				var rb = el('div', 'myc-up');
+				vBtn(rb, 'Kopírovať odkaz', 'myc-btn2', function () {
+					copyText(rLink);
+				});
+				var rText = 'Pozývam ťa do miestnosti ' + r.name + ' na chate Hedlajner: ' + rLink;
+				if (navigator.share) {
+					vBtn(rb, 'Zdieľať…', 'myc-btn2', function () {
+						navigator.share({ title: 'Miestnosť ' + r.name, text: 'Pozývam ťa do miestnosti ' + r.name + ' na chate Hedlajner', url: rLink }).catch(function () {});
+					});
+				}
+				var rm = el('a', 'myc-btn myc-btn2', 'Poslať e-mailom');
+				rm.href = 'mailto:?subject=' + encodeURIComponent('Pozvánka do miestnosti ' + r.name) + '&body=' + encodeURIComponent(rText);
+				rb.appendChild(rm);
+				var rsms = el('a', 'myc-btn myc-btn2', 'Poslať SMS');
+				rsms.href = 'sms:?&body=' + encodeURIComponent(rText);
+				rb.appendChild(rsms);
+				rs.appendChild(rb);
+				rs.appendChild(el('small', 'myc-hint', 'Kto klikne na odkaz, otvorí sa mu chat rovno v tejto miestnosti. Kto nemá účet, prihlási sa alebo zaregistruje a vráti sa sem.'));
+			}
 			if (r.rules && r.rules.length) {
 				var sr = vSec(box, '📜 Pravidlá miestnosti');
 				var rol0 = el('ol', 'myc-rules-ol');
@@ -16226,6 +16253,25 @@
 			}, function (e) {
 				toast(e.message);
 			});
+		}
+	} else if (APP && C.roomLink) {
+		// 1.0.47: pozvánka do miestnosti chat.hedlajner.sk/m/slug
+		setOpen(true);
+		if (!C.user && !C.roomLink.guest) {
+			openView('Pozvánka do miestnosti', function (box) {
+				box.innerHTML = '';
+				box.appendChild(el('div', 'myc-empty', 'Dostal si pozvánku do miestnosti ' + C.roomLink.name + '. Na vstup sa prihlás alebo si zadarmo vytvor účet.'));
+				var bar = el('div', 'myc-setbar');
+				var lg = el('a', 'myc-btn', 'Prihlásiť sa / registrovať');
+				lg.href = C.login;
+				bar.appendChild(lg);
+				box.appendChild(bar);
+			});
+		} else {
+			S.startUrl = '?room=' + C.roomLink.id;
+			try {
+				history.replaceState(null, '', location.pathname.replace(/m\/[^/]+\/?$/, ''));
+			} catch (e) {}
 		}
 	} else if (APP && C.profile) {
 		// verejný profil chat.hedlajner.sk/u/adresa

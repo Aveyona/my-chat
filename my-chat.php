@@ -2,7 +2,7 @@
 /**
  * Plugin Name: My Chat
  * Description: Chat pre celý web: bublina vpravo dole na každej stránke, verejné miestnosti (Všeobecné a Snooker), hostia čítajú, prihlásení píšu. Správy sú na serveri uložené zašifrované a po 24 hodinách sa samy zmažú. Využijú ho aj hry My Snooker a My Rooms. Plán vývoja je v administrácii (My Chat).
- * Version: 1.0.46
+ * Version: 1.0.47
  * Author: Aveyona
  * Text Domain: my-chat
  * Requires PHP: 7.4

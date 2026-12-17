@@ -52,6 +52,15 @@ add_action( 'wp_loaded', function () {
 			myc_render_app( strtolower( $km[1] ) );
 			exit;
 		}
+		// 1.0.47: pozvánka do miestnosti na hlavnom webe: hedlajner.sk/my-chat/m/slug
+		if ( preg_match( '#^' . preg_quote( untrailingslashit( myc_app_path() ), '#' ) . '/m/([a-z0-9-]{2,60})/?$#i', $path, $mm ) ) {
+			if ( get_option( 'myc_subdomain_ok' ) ) {
+				wp_redirect( myc_app_url() . 'm/' . strtolower( $mm[1] ), 302 ); // phpcs:ignore WordPress.Security.SafeRedirect.wp_redirect_wp_redirect
+				exit;
+			}
+			myc_render_app( '', 0, myc_room_by_slug( $mm[1] ) );
+			exit;
+		}
 		// profil na hlavnom webe: hedlajner.sk/my-chat/u/adresa
 		if ( preg_match( '#^' . preg_quote( untrailingslashit( myc_app_path() ), '#' ) . '/u/([a-z0-9-]{3,24})/?$#i', $path, $um ) ) {
 			$pid = myc_handle_user( $um[1] );
@@ -98,6 +107,10 @@ add_action( 'wp_loaded', function () {
 	}
 	if ( preg_match( '#^/k/([a-z0-9]{4,16})/?$#i', $path, $km ) ) {
 		myc_render_app( strtolower( $km[1] ) ); // pozvánka do kanála
+		exit;
+	}
+	if ( preg_match( '#^/m/([a-z0-9-]{2,60})/?$#i', $path, $mm ) ) {
+		myc_render_app( '', 0, myc_room_by_slug( $mm[1] ) ); // 1.0.47: pozvánka do miestnosti
 		exit;
 	}
 	if ( preg_match( '#^/u/([a-z0-9-]{3,24})/?$#i', $path, $um ) ) {
@@ -233,7 +246,19 @@ add_action( 'rest_api_init', function () {
 	}, 'permission_callback' => 'is_user_logged_in' ) );
 } );
 
-function myc_render_app( $join = '', $profile = 0 ) {
+/** 1.0.47: verejná miestnosť (kind room, aktívna, nie tajná) podľa slugu – pre pozvánku chat.hedlajner.sk/m/slug. */
+function myc_room_by_slug( $slug ) {
+	global $wpdb;
+	$r = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . myc_t( 'rooms' ) . " WHERE slug = %s AND kind = 'room' AND active = 1 AND secret = 0", strtolower( (string) $slug ) ), ARRAY_A );
+	return $r ? $r : null;
+}
+
+/** 1.0.47: odkaz pozvánky do miestnosti. */
+function myc_room_invite_url( $room ) {
+	return ( function_exists( 'myc_app_url' ) ? myc_app_url() : home_url( '/my-chat/' ) ) . 'm/' . $room['slug'];
+}
+
+function myc_render_app( $join = '', $profile = 0, $room = null ) {
 	if ( ! defined( 'DONOTCACHEPAGE' ) ) {
 		define( 'DONOTCACHEPAGE', true );
 	}
@@ -275,7 +300,17 @@ function myc_render_app( $join = '', $profile = 0 ) {
 	} elseif ( $profile ) {
 		status_header( 404 ); // neznáma adresa profilu: otvorí sa chat
 	}
-	$back         = $pu ? myc_profile_url( $profile ) : myc_app_url() . ( $join ? 'k/' . $join : '' );
+	if ( $room ) {
+		// 1.0.47: pozvánka do miestnosti – po načítaní sa otvorí; neprihlásený dostane prihlásenie s návratom sem
+		$cfg['roomLink'] = array( 'id' => (int) $room['id'], 'name' => (string) $room['name'], 'guest' => (int) $room['guest_read'] );
+		$meta            = array(
+			'title' => 'Pozvánka do miestnosti ' . $room['name'] . ' · Chat Hedlajner',
+			'desc'  => '' !== (string) $room['descr'] ? (string) $room['descr'] : 'Pridaj sa do debaty v miestnosti ' . $room['name'] . ' na chate Hedlajner.',
+			'img'   => (string) get_site_icon_url( 512 ),
+			'url'   => myc_room_invite_url( $room ),
+		);
+	}
+	$back         = $pu ? myc_profile_url( $profile ) : ( $room ? myc_room_invite_url( $room ) : myc_app_url() . ( $join ? 'k/' . $join : '' ) );
 	$cfg['logout'] = is_user_logged_in() ? wp_specialchars_decode( wp_logout_url( myc_app_url() ) ) : '';
 	$cfg['login'] = function_exists( 'my_users_login_page_url' ) ? my_users_login_page_url( array( 'redirect_to' => rawurlencode( $back ) ) ) : wp_login_url( $back );
 	$icon        = get_site_icon_url( 192 );
@@ -289,7 +324,7 @@ function myc_render_app( $join = '', $profile = 0 ) {
 <?php if ( $meta ) : ?>
 <meta name="robots" content="noindex">
 <meta name="description" content="<?php echo esc_attr( $meta['desc'] ); ?>">
-<meta property="og:type" content="profile">
+<meta property="og:type" content="<?php echo $room ? 'website' : 'profile'; ?>">
 <meta property="og:title" content="<?php echo esc_attr( $meta['title'] ); ?>">
 <meta property="og:description" content="<?php echo esc_attr( $meta['desc'] ); ?>">
 <meta property="og:url" content="<?php echo esc_url( $meta['url'] ); ?>">
