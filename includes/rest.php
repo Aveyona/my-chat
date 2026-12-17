@@ -358,6 +358,9 @@ function myc_rest_poll( WP_REST_Request $req ) {
 		if ( function_exists( 'myc_newbie_hello' ) ) {
 			myc_newbie_hello( $me ); // nový účet prvý raz v chate: privítanie v Hlavnej (0.86.0)
 		}
+		if ( $room > 0 ) {
+			do_action( 'myc_room_opened', $room, $me ); // 1.0.46: prihlásený má otvorenú miestnosť (napr. privítanie asistenta – My Hermes)
+		}
 	}
 	// správy v otvorenej miestnosti (kanáli, rozhovore), ak ju smie čítať
 	$open = $room ? myc_room( $room ) : null;

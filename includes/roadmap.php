@@ -118,6 +118,7 @@ function myc_roadmap() {
 /** Denník zmien: verzia, dátum, zmena (najnovšie navrchu). */
 function myc_changelog() {
 	return array(
+		array( '1.0.46', '17. 12. 2026', 'Pre doplnky: akcia myc_room_opened (prihlásený má otvorenú miestnosť – privítanie asistenta) a textové nastavenia miestnosti pre správcu (pokyny pre asistenta, text privítania).' ),
 		array( '1.0.45', '17. 12. 2026', 'Pre doplnky (asistent My Hermes): nastavenia miestnosti pre správcu v Info o miestnosti/kanáli (filtre myc_room_admin_opts a myc_room_admin_opt_set, REST channels/ID/xopts) a skrytie používateľa v ponuke @ a pri hľadaní ľudí (filter myc_hide_user) – asistent sa ponúka len tam, kde je zapnutý.' ),
 		array( '1.0.44', '17. 12. 2026', 'Náhľady odkazov: pri dennom vtipe (odkaz na hedlajner.sk/vtipy) bol prázdny rámček namiesto obrázka – upratovanie zmazalo obrázok starší ako 30 dní, hoci ho náhľady stále používali. Používaný obrázok sa teraz neodmaže a náhľad s chýbajúcim obrázkom sa vytvorí znova.' ),
 		array( '1.0.43', '17. 12. 2026', 'Mobil: lišta prehrávača videa sa na úzkom displeji nezmestila (rýchlosť, obraz v obraze a celá obrazovka boli mimo). Teraz sa podľa šírky prehrávača skryjú menej dôležité tlačidlá: najprv ±10 s, potom obraz v obraze a hlasitosť, pri najužšom aj čas – celá obrazovka a rýchlosť ostanú vždy.' ),

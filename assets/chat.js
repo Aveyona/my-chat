@@ -14984,6 +14984,35 @@
 				st[o.key] = !!o.on;
 			});
 			d.opts.forEach(function (o) {
+				if (o.type === 'text') { // 1.0.46: textové nastavenie (pokyny, text privítania)
+					if (o.needs && !st[o.needs]) {
+						return;
+					}
+					sx.appendChild(el('span', 'myc-lbl', o.label));
+					var ta = el('textarea', 'myc-in');
+					ta.rows = o.rows || 4;
+					ta.value = o.value || '';
+					ta.placeholder = o.ph || '';
+					ta.maxLength = 2000;
+					sx.appendChild(ta);
+					if (o.desc) {
+						sx.appendChild(el('small', 'myc-hint', o.desc));
+					}
+					var sb = el('button', 'myc-btn myc-btn2', 'Uložiť');
+					sb.type = 'button';
+					sb.addEventListener('click', function () {
+						sb.disabled = true;
+						api('channels/' + id + '/xopts', { method: 'POST', body: { key: o.key, value: ta.value } }).then(function (d2) {
+							draw(d2);
+							toast('Uložené.');
+						}, function (e) {
+							sb.disabled = false;
+							toast(e.message);
+						});
+					});
+					sx.appendChild(sb);
+					return;
+				}
 				var lb = el('label', 'myc-chk');
 				var cb = el('input');
 				cb.type = 'checkbox';

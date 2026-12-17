@@ -1150,7 +1150,7 @@ function myc_rest_friend( WP_REST_Request $req ) {
 
 /**
  * 1.0.45: nastavenia miestnosti od doplnkov (prepínače pre správcu v Info o miestnosti/kanáli).
- * Filter myc_room_admin_opts: [ [ key, label, desc, on, needs? ] ]; zmena: filter myc_room_admin_opt_set → true.
+ * Filter myc_room_admin_opts: [ [ key, label, desc, on, needs?, type? ('text' + value, ph) ] ]; zmena: filter myc_room_admin_opt_set → true.
  */
 function myc_rest_xopts( WP_REST_Request $req ) {
 	$uid  = get_current_user_id();
@@ -1160,7 +1160,9 @@ function myc_rest_xopts( WP_REST_Request $req ) {
 	}
 	if ( 'POST' === $req->get_method() ) {
 		$key = sanitize_key( (string) $req->get_param( 'key' ) );
-		if ( ! apply_filters( 'myc_room_admin_opt_set', false, $room, $key, (bool) $req->get_param( 'on' ), $uid ) ) {
+		$val = $req->get_param( 'value' );
+		$val = null === $val ? null : sanitize_textarea_field( (string) $val ); // 1.0.46: textové nastavenie
+		if ( ! apply_filters( 'myc_room_admin_opt_set', false, $room, $key, (bool) $req->get_param( 'on' ), $uid, $val ) ) {
 			return myc_err( 'myc_none', 'Toto nastavenie neexistuje.' );
 		}
 	}
