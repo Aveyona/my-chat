@@ -4406,6 +4406,31 @@
 		}
 	};
 
+	/* 1.0.54: rozšírenia z iných doplnkov – window.MYC_EXT = [ { tool: function (room, me) → {icon, title, click(room, btn)} | null, card: function (m, row) → Node | null } ]
+	   skripty doplnkov sú v C.ext (filter myc_ext_scripts), pomocníci vo window.MYC_API */
+	var extList = function () {
+		return Array.isArray(window.MYC_EXT) ? window.MYC_EXT : [];
+	};
+	var extCard = function (m, row, x) {
+		var list = extList();
+		for (var i = 0; i < list.length; i++) {
+			var n = null;
+			try { n = list[i].card && list[i].card(m, row); } catch (er) { n = null; }
+			if (n) {
+				x.appendChild(n);
+				return true;
+			}
+		}
+		return false;
+	};
+	window.MYC_API = {
+		cfg: function () { return C; },
+		me: function () { return S.me; },
+		room: function () { return roomById(S.room); },
+		el: function (t, c, x) { return el(t, c, x); },
+		toast: function (t) { toast(t); },
+		text: function (node, t) { fillText(node, t); }
+	};
 	var roomById = function (id) {
 		for (var i = 0; i < S.rooms.length; i++) {
 			if (S.rooms[i].id === id) {
@@ -5800,6 +5825,8 @@
 			x.appendChild(pollCard(m, row)); // anketa
 		} else if (m.ev) {
 			x.appendChild(eventCard(m, row)); // udalosť (0.82.0)
+		} else if (extCard(m, row, x)) {
+			// 1.0.54: karta doplnku (window.MYC_EXT[].card)
 		} else {
 			fillText(x, m.text);
 			Emo.big(x, m.text);
@@ -8962,6 +8989,24 @@
 					openPollForm(S.room);
 				});
 				f.appendChild(pb0);
+			}
+			// 1.0.54: tlačidlá doplnkov (window.MYC_EXT[].tool) – napr. 🖥 Vzdialené ovládanie (My Remote Desktop)
+			if (!isE2E) {
+				extList().forEach(function (x) {
+					var tl = null;
+					try { tl = x.tool && x.tool(roomById(S.room), S.me); } catch (er) { tl = null; }
+					if (!tl) {
+						return;
+					}
+					var xb = el('button', 'myc-ttl myc-pollb', tl.icon || '⋯');
+					xb.type = 'button';
+					xb.title = tl.title || '';
+					xb.addEventListener('click', function (ev) {
+						ev.preventDefault();
+						tl.click(roomById(S.room), xb);
+					});
+					f.appendChild(xb);
+				});
 			}
 		} else {
 			Upl.drop = null;

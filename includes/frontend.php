@@ -19,6 +19,21 @@ function myc_asset_ver( $f ) {
 	return MYC_VERSION . '.' . ( file_exists( $p ) ? filemtime( $p ) : 0 );
 }
 
+/**
+ * 1.0.54: skripty rozšírení iných doplnkov (filter myc_ext_scripts) – adresy bez domény, aby fungovali aj na chat.hedlajner.sk.
+ * Skript sa zaregistruje do window.MYC_EXT (tlačidlo pri písaní, karta v správe), pomocníci sú vo window.MYC_API.
+ */
+function myc_ext_scripts() {
+	$out = array();
+	foreach ( (array) apply_filters( 'myc_ext_scripts', array() ) as $src ) {
+		$src = (string) $src;
+		if ( '' !== $src ) {
+			$out[] = 0 === strpos( $src, 'http' ) ? (string) wp_parse_url( $src, PHP_URL_PATH ) . ( wp_parse_url( $src, PHP_URL_QUERY ) ? '?' . wp_parse_url( $src, PHP_URL_QUERY ) : '' ) : $src;
+		}
+	}
+	return $out;
+}
+
 /** Nastavenie pre skript chatu (aj pre hry, ktoré chat vložia samy). */
 function myc_client_config() {
 	$uid = get_current_user_id();
@@ -66,7 +81,12 @@ add_action( 'wp_enqueue_scripts', function () {
 		return;
 	}
 	wp_enqueue_style( 'my-chat', MYC_URL . 'assets/chat.css', array(), myc_asset_ver( 'chat.css' ) );
-	wp_enqueue_script( 'my-chat', MYC_URL . 'assets/chat.js', array(), myc_asset_ver( 'chat.js' ), true );
+	$deps = array();
+	foreach ( myc_ext_scripts() as $i => $src ) { // 1.0.54: rozšírenia doplnkov sa načítajú pred chatom (window.MYC_EXT)
+		wp_enqueue_script( 'my-chat-ext-' . $i, $src, array(), null, true ); // phpcs:ignore
+		$deps[] = 'my-chat-ext-' . $i;
+	}
+	wp_enqueue_script( 'my-chat', MYC_URL . 'assets/chat.js', $deps, myc_asset_ver( 'chat.js' ), true );
 	wp_add_inline_script( 'my-chat', 'window.MYC_CONFIG = ' . wp_json_encode( myc_client_config() ) . ';', 'before' );
 } );
 

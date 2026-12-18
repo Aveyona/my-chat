@@ -347,6 +347,9 @@ function myc_render_app( $join = '', $profile = 0, $room = null ) {
 <body class="myc-page">
 <noscript><p style="color:#fff;padding:20px">Chat potrebuje zapnutý JavaScript.</p></noscript>
 <script>window.MYC_CONFIG = <?php echo wp_json_encode( $cfg ); ?>;</script>
+<?php foreach ( myc_ext_scripts() as $myc_ext ) : // 1.0.54: rozšírenia doplnkov ?>
+<script src="<?php echo esc_url( $myc_ext ); ?>"></script>
+<?php endforeach; ?>
 <script src="<?php echo esc_url( myc_app_asset( 'chat.js' ) . '?ver=' . myc_asset_ver( 'chat.js' ) ); ?>"></script>
 <?php do_action( 'my_stats_beacon', 'chat' ); // My Stats 2.9.0: návštevnosť tejto časti webu ?>
 </body>
