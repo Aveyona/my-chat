@@ -118,6 +118,7 @@ function myc_roadmap() {
 /** Denník zmien: verzia, dátum, zmena (najnovšie navrchu). */
 function myc_changelog() {
 	return array(
+		array( '1.0.53', '18. 12. 2026', 'Rozbaľovací blok v správe: [[+ Nadpis]] … [[/+]] sa zobrazí ako ▸ Nadpis a obsah sa ukáže po kliknutí (napr. ďalšie zdroje pri hlavnej správe z RSS od asistenta).' ),
 		array( '1.0.52', '18. 12. 2026', 'Hlásenia v hovore: najprv privítanie („Vitaj, Meno.“), až potom ostatné (si tu sám, mikrofón…) – predtým mohli predbehnúť privítanie, kým sa načítalo meno.' ),
 		array( '1.0.51', '18. 12. 2026', 'Hlásenia v hovoroch: privítanie s menom („Vitaj, Robertson.“, hosť „Vitaj.“) a nové hlásenia – si tu zatiaľ sám, ostal si v hovore sám, kamera zapnutá/vypnutá, zdieľanie obrazovky ukončené, Meno zdieľa obrazovku, volám ostatných (Zazvoniť).' ),
 		array( '1.0.50', '17. 12. 2026', 'Po stlačení Odísť z hovoru zmizneš zo zoznamu „v hovore“ pri miestnosti hneď (predtým ešte chvíľu svietil, kým to zistil server).' ),

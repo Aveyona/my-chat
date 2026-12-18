@@ -4075,6 +4075,22 @@
 	};
 	var fillText = function (node, text) {
 		text = String(text || '');
+		// 1.0.53: rozbaľovací blok [[+ Nadpis]] … [[/+]] (napr. ďalšie zdroje pri správe z RSS)
+		var fold = /\[\[\+ ([^\]\n]{1,80})\]\]\n?([\s\S]*?)\n?\[\[\/\+\]\]/.exec(text);
+		if (fold) {
+			fillText(node, text.slice(0, fold.index));
+			var dt = el('details', 'myc-fold');
+			dt.appendChild(el('summary', '', fold[1]));
+			var db = el('div', 'myc-fold-b');
+			fillText(db, fold[2]);
+			dt.appendChild(db);
+			dt.addEventListener('click', function (e) {
+				e.stopPropagation();
+			});
+			node.appendChild(dt);
+			fillText(node, text.slice(fold.index + fold[0].length).replace(/^\n/, ''));
+			return;
+		}
 		if (!/[*_~`|]/.test(text)) {
 			fillPlain(node, text);
 			return;

@@ -1188,6 +1188,13 @@ small.myc-drafts { color: #fbbf77; font-style: italic; }
 .myc-fpre { display: block; margin: 4px 0; padding: 8px 10px; max-height: 320px; overflow: auto; font: 12.5px/1.45 ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace; background: #0000004d; border: 1px solid #ffffff1a; border-radius: 8px; white-space: pre; tab-size: 4; color: var(--myc-text); }
 .myc-th-light .myc-fcode { background: #0000000d; border-color: #0000001a; }
 .myc-th-light .myc-fpre { background: #0000000a; border-color: #0000001a; }
+/* 1.0.53: rozbaľovací blok v správe ([[+ Nadpis]] … [[/+]]) */
+.myc-fold { margin: 4px 0; }
+.myc-fold > summary { cursor: pointer; color: var(--myc-acc, #e3182b); font-weight: 600; list-style: none; display: inline-block; }
+.myc-fold > summary::-webkit-details-marker { display: none; }
+.myc-fold > summary::before { content: '▸ '; }
+.myc-fold[open] > summary::before { content: '▾ '; }
+.myc-fold-b { white-space: pre-wrap; margin-top: 2px; }
 .myc-spoil { background: #8a8a92; color: transparent; border-radius: 4px; cursor: pointer; padding: 0 2px; transition: background .2s, color .2s; -webkit-user-select: none; user-select: none; }
 .myc-spoil * { visibility: hidden; }
 .myc-spoil:hover { background: #a3a3ab; }
