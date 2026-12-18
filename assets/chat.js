@@ -2170,6 +2170,24 @@
 			C2.box.style.display = 'none';
 			C2.box.innerHTML = '<div class="myc-cbar"><span class="myc-ctitle"></span><button type="button" data-c="code" class="myc-ccode" style="display:none"></button><button type="button" data-c="lay" title="Rozloženie videa">▦</button><button type="button" data-c="undock" title="Oddokovať hovor do samostatného okna (dá sa presunúť aj na iný monitor)">⧉</button><button type="button" data-c="big" title="Väčšie okno hovoru">⤢</button></div><div class="myc-tiles"></div>' +
 				'<div class="myc-cctl"><button type="button" data-c="snd" class="myc-csnd" style="display:none">🔈 Zapnúť zvuk</button><button type="button" data-c="mic">🎤</button><button type="button" data-c="deaf">🎧</button><button type="button" data-c="cam">📷</button><button type="button" data-c="blur" style="display:none">🌫</button><button type="button" data-c="scr">🖥</button><button type="button" data-c="ring" style="display:none" title="Zazvoniť členom (dostanú okno hovoru a notifikáciu do mobilu)">🔔 Zazvoniť</button><button type="button" data-c="end" class="myc-cend" style="display:none" title="Ukončiť hovor pre všetkých (správca) – všetkých odpojí">⏏ Ukončiť pre všetkých</button><button type="button" data-c="leave" class="myc-cleave" title="Odísť z hovoru">🚪 Odísť</button></div>';
+			// 1.0.55: tlačidlá doplnkov v lište hovoru (window.MYC_EXT[].call) – napr. 🖱 Vzdialené ovládanie (My Remote Desktop), pred Odísť
+			var cctl = C2.box.querySelector('.myc-cctl');
+			extList().forEach(function (x) {
+				var ct = null;
+				try { ct = x.call && x.call(); } catch (er) { ct = null; }
+				if (!ct) {
+					return;
+				}
+				var xb = el('button', 'myc-cext', ct.label || ct.icon || '⋯');
+				xb.type = 'button';
+				xb.title = ct.title || '';
+				xb.addEventListener('click', function (ev) {
+					ev.preventDefault();
+					ev.stopPropagation();
+					ct.click(roomById((C2.room && C2.rid) || S.room) || roomById(S.room), xb);
+				});
+				cctl.insertBefore(xb, cctl.querySelector('[data-c="ring"]'));
+			});
 			C2.audio = el('div', 'myc-caudio');
 			C2.box.appendChild(C2.audio);
 			panel.insertBefore(C2.box, body);
@@ -8989,24 +9007,6 @@
 					openPollForm(S.room);
 				});
 				f.appendChild(pb0);
-			}
-			// 1.0.54: tlačidlá doplnkov (window.MYC_EXT[].tool) – napr. 🖥 Vzdialené ovládanie (My Remote Desktop)
-			if (!isE2E) {
-				extList().forEach(function (x) {
-					var tl = null;
-					try { tl = x.tool && x.tool(roomById(S.room), S.me); } catch (er) { tl = null; }
-					if (!tl) {
-						return;
-					}
-					var xb = el('button', 'myc-ttl myc-pollb', tl.icon || '⋯');
-					xb.type = 'button';
-					xb.title = tl.title || '';
-					xb.addEventListener('click', function (ev) {
-						ev.preventDefault();
-						tl.click(roomById(S.room), xb);
-					});
-					f.appendChild(xb);
-				});
 			}
 		} else {
 			Upl.drop = null;
