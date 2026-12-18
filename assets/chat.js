@@ -941,8 +941,9 @@
 		},
 		// hlasitosť mikrofónu (0–200 %) a ostatných (0–100 %): v prehliadači, lebo závisí od zariadenia
 		vol: function (k) {
-			var v = parseInt(store.get(k) || '100', 10);
-			return isNaN(v) ? 100 : v;
+			var def = k === 'annVol' ? '50' : '100'; // 1.0.56: hlásenia v hovore predvolene na polovicu (posúvač v nastaveniach)
+			var v = parseInt(store.get(k) || def, 10);
+			return isNaN(v) ? parseInt(def, 10) : v;
 		},
 		// 0.99.10: úroveň zvuku 0–100 z RMS v dB (−60 dB = 0, 0 dB = 100) – rovnaká mierka pre test aj citlivosť
 		dbPc: function (d) {
@@ -12410,7 +12411,7 @@
 				});
 				annT.querySelector('input').checked = store.get('annOff') !== '1';
 				srow(c2, 'Hlásenia v hovoroch', 'Ženský hlas ohlási, kto prišiel a odišiel, zapnutie mikrofónu, zdieľanie, odpojenie a koniec hovoru (nie vo Vysielačke).', annT);
-				slider('annVol', 'Hlasitosť hlásení', 'Ako nahlas znejú hlásenia v hovore.', 100);
+				slider('annVol', 'Hlasitosť hlásení', 'Ako nahlas znejú hlásenia v hovore (predvolene 50 %).', 100);
 				// 0.99.0: citlivosť mikrofónu – živý pásik a šúpatko hranice, od ktorej sa mikrofón zapne
 				var vw = el('div', 'myc-vad');
 				var vm = el('div', 'myc-vadm');
