@@ -30,6 +30,21 @@ function myc_ann_lines() {
 		'cam_on'     => array( 'Zapol si kameru', 'Kamera zapnutá.' ),
 		'cam_off'    => array( 'Vypol si kameru', 'Kamera vypnutá.' ),
 		'ring'       => array( 'Zazvonil si ostatným', 'Volám ostatných.' ),
+		// 1.0.62: 🚬 idem si zapáliť – počujú všetci v hovore
+		'smoke'      => array( 'Niekto si išiel zapáliť (hosť alebo mená vypnuté)', 'Niekto si išiel zapáliť.' ),
+		'smoke_name' => array( 'Prihlásený si išiel zapáliť – {meno} sa nahradí menom', '{meno} si išiel zapáliť.' ),
+		'smoke_back' => array( 'Niekto sa vrátil z cigarety (hosť alebo mená vypnuté)', 'Niekto sa spokojne vrátil z cigarety.' ),
+		'smoke_back_name' => array( 'Prihlásený sa vrátil z cigarety – {meno} sa nahradí menom', '{meno} sa spokojne vrátil z cigarety.' ),
+		'smoke_n2'   => array( 'Po mene: druhá cigareta v ten deň', 'Už druhýkrát.' ),
+		'smoke_n3'   => array( 'Po mene: tretia cigareta', 'Už tretíkrát.' ),
+		'smoke_n4'   => array( 'Po mene: štvrtá cigareta', 'Už štvrtýkrát.' ),
+		'smoke_n5'   => array( 'Po mene: piata cigareta', 'Už piatykrát.' ),
+		'smoke_n6'   => array( 'Po mene: šiesta cigareta', 'Už šiestykrát.' ),
+		'smoke_n7'   => array( 'Po mene: siedma cigareta', 'Už siedmykrát.' ),
+		'smoke_n8'   => array( 'Po mene: ôsma cigareta', 'Už ôsmykrát.' ),
+		'smoke_n9'   => array( 'Po mene: deviata cigareta', 'Už deviatykrát.' ),
+		'smoke_n10'  => array( 'Po mene: desiata cigareta', 'Už desiatykrát.' ),
+		'smoke_nx'   => array( 'Po mene: jedenásta a ďalšia cigareta', 'Zase. Už som prestala počítať.' ),
 		'lost'       => array( 'Spojenie sa prerušilo', 'Bol si odpojený.' ),
 		'back'       => array( 'Spojenie sa obnovilo', 'Spojenie obnovené.' ),
 		'end'        => array( 'Hovor skončil (odchod, ukončenie pre všetkých)', 'Hovor bol ukončený. Dovidenia.' ),
@@ -196,7 +211,7 @@ add_action( 'rest_api_init', function () {
 			}
 			$out = array();
 			// 1.0.51: aj privítanie a zdieľanie obrazovky s menom; vítanie len pre seba
-			$keys = array( 'join', 'leave', 'share' );
+			$keys = array( 'join', 'leave', 'share', 'smoke', 'smoke_back' ); // 1.0.62: 🚬
 			if ( get_current_user_id() === $uid ) {
 				$keys[] = 'welcome';
 			}

@@ -1333,7 +1333,7 @@
 			b.title = inHere ? 'Odísť z hovoru' : 'Pripojiť sa do hovoru ' + (r && r.voices && r.voices[0] ? r.voices[0].n : '') + ' (mikrofón sa zapne)';
 		};
 		var smokeOn = function (p) {
-			return !!(p && p.attributes && p.attributes.smoke === '1');
+			return !!(p && p.attributes && p.attributes.smoke && p.attributes.smoke !== '0');
 		};
 		var tile = function (p, LK, local) {
 			var t = el('div', 'myc-tile' + (p.isSpeaking ? ' speak' : ''));
@@ -1378,7 +1378,7 @@
 				// 1.0.61: fajčí (AFK)
 				t.classList.add('smoke');
 				var sm = el('span', 'myc-tsmoke', '🚬');
-				sm.title = (local ? 'Fajčíš' : (p.name || '') + ' fajčí') + ' (AFK)';
+				sm.title = (local ? 'Fajčíš' : (p.name || '') + ' fajčí') + ' (AFK)' + (+p.attributes.smoke > 1 ? ' – dnes už ' + p.attributes.smoke + '. cigareta' : '');
 				t.appendChild(sm);
 			}
 			// hlasitosť tohto človeka (len u mňa, pamätá sa v prehliadači)
@@ -2275,7 +2275,15 @@
 				} else if (c === 'smoke') {
 					// 1.0.61: 🚬 len ukazovateľ (AFK) – mikrofón ani zvuk nemení; ostatní ho vidia cez atribúty LiveKitu
 					var sOn = !smokeOn(lp);
-					lp.setAttributes({ smoke: sOn ? '1' : '' }).then(function () {
+					var day = new Date().toISOString().slice(0, 10);
+					var sn = store.get('smokeDay') === day ? (+store.get('smokeN') || 0) : 0;
+					if (sOn) {
+						sn++;
+						store.set('smokeDay', day);
+						store.set('smokeN', String(sn));
+					}
+					lp.setAttributes({ smoke: sOn ? String(sn) : '' }).then(function () {
+						Ann.smoke(lp, sOn ? sn : 0); // 1.0.62: počuje aj ten, kto ide fajčiť
 						render();
 						toast(sOn ? '🚬 Ostatní vidia, že si si išiel zapáliť.' : 'Si späť – 🚬 zmizlo.');
 					}, function () {
@@ -2499,8 +2507,11 @@
 					});
 				});
 				if (E.ParticipantAttributesChanged) {
-					rm.on(E.ParticipantAttributesChanged, function () {
+					rm.on(E.ParticipantAttributesChanged, function (ch, p) {
 						render(); // 1.0.61: 🚬 zapol / vypol
+						if (ch && 'smoke' in ch && p && p !== rm.localParticipant) {
+							Ann.smoke(p, +ch.smoke || 0); // 1.0.62: hlásenie pre ostatných
+						}
 					});
 				}
 				rm.on(E.ActiveSpeakersChanged, function (sp) {
@@ -2729,7 +2740,7 @@
 			});
 		};
 		Ann.person = function (p, k) {
-			Ann.gate.then(Ann.load).then(function (d) {
+			return Ann.gate.then(Ann.load).then(function (d) {
 				if (!d.on) {
 					return;
 				}
@@ -2743,9 +2754,21 @@
 						return {};
 					});
 				}
-				Ann.names[m[1]].then(function (x) {
+				return Ann.names[m[1]].then(function (x) {
 					Ann.play((x && x[k]) || d.urls[k]);
 				});
+			});
+		};
+		// 1.0.62: 🚬 – „{meno} si išiel zapáliť. Už tretíkrát.“ / „{meno} sa spokojne vrátil z cigarety.“ (počujú všetci v hovore)
+		Ann.smoke = function (p, n) {
+			if (!n) {
+				Ann.person(p, 'smoke_back');
+				return;
+			}
+			Ann.person(p, 'smoke').then(function () {
+				if (n >= 2) {
+					Ann.say(n > 10 ? 'smoke_nx' : 'smoke_n' + n);
+				}
 			});
 		};
 		// 1.0.52: privítanie vždy prvé – ostatné hlásenia počkajú, kým sa zaradí (meno sa môže chvíľu načítavať)
