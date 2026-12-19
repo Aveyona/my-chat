@@ -118,6 +118,7 @@ function myc_roadmap() {
 /** Denník zmien: verzia, dátum, zmena (najnovšie navrchu). */
 function myc_changelog() {
 	return array(
+		array( '1.0.58', '19. 12. 2026', 'Stará verzia chatu v karte otvorenej pred aktualizáciou: bublina sa pri otvorení sama obnoví na novú verziu (a hneď sa otvorí); pásik „Je nová verzia“ ostáva viditeľný aj v otvorenom rozhovore.' ),
 		array( '1.0.57', '19. 12. 2026', 'Popisy pod poľom na písanie (napr. „Bez príloh, GIF-ov a nálepiek“ a „Enter pošle…“) sú pod sebou, nie vedľa seba.' ),
 		array( '1.0.56', '18. 12. 2026', 'Hlasové hlásenia v hovore (vstup do miestnosti, odchod, zdieľanie…) sú predvolene na polovičnej hlasitosti; vlastnú hlasitosť si každý nastaví v Nastaveniach → Mikrofón a zvuk → Hlasitosť hlásení.' ),
 		array( '1.0.55', '18. 12. 2026', 'Tlačidlo doplnku je v lište hovoru (pred Odísť), nie pri písaní správy: 🖱 Vzdialené ovládanie (My Remote Desktop).' ),

@@ -14419,10 +14419,18 @@
 				b.type = 'button';
 				b.addEventListener('click', Upd.go);
 				Upd.bar.appendChild(b);
-				var hd = panel.querySelector('.myc-head');
-				if (hd && hd.parentNode) {
-					hd.parentNode.insertBefore(Upd.bar, hd.nextSibling);
-				}
+				Upd.place();
+				// 1.0.58: pásik sa po prepnutí do rozhovoru stratil (hlavička sa prekreslí) – vrátiť ho späť
+				setInterval(Upd.place, 2000);
+			}
+		},
+		place: function () {
+			if (!Upd.bar || Upd.bar.isConnected) {
+				return;
+			}
+			var hd = panel.querySelector('.myc-head');
+			if (hd && hd.parentNode) {
+				hd.parentNode.insertBefore(Upd.bar, hd.nextSibling);
 			}
 		}
 	};
@@ -16270,6 +16278,12 @@
 	};
 
 	var setOpen = function (on) {
+		// 1.0.58: bublina v karte otvorenej pred novou verziou – pri otvorení radšej hneď načítať novú (chat sa po obnovení otvorí sám)
+		if (on && !APP && Upd.ver && !Upd.again && !Upd.busy()) {
+			store.set('open', '1');
+			Upd.go();
+			return;
+		}
 		S.open = on;
 		wsConnect();
 		panel.classList.toggle('on', on);
