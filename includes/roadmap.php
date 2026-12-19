@@ -118,6 +118,7 @@ function myc_roadmap() {
 /** Denník zmien: verzia, dátum, zmena (najnovšie navrchu). */
 function myc_changelog() {
 	return array(
+		array( '1.0.65', '19. 12. 2026', 'Kto je online: klik na „N online“ otvorí okienko smerom dole – prihlásení s fotkou a miestnosťou, pod nimi hostia (s prezývkou alebo „Hosť bez prezývky“). Počet online zahŕňa aj hostí s otvoreným chatom.' ),
 		array( '1.0.64', '19. 12. 2026', '🚬: ďalšia cigareta najskôr 60 s po predchádzajúcej – keď stlačíš skôr, zaznie „Fajčíš príliš často.“ a cigareta sa nezačne ani nezapočíta (predtým ostávalo číslo rovnaké).' ),
 		array( '1.0.63', '19. 12. 2026', '🚬 počítadlo: každý prihlásený má vlastné pri účte (nie v prehliadači), stále rastie a nenuluje sa. Hlásenie: „{meno} si išiel zapáliť. Cigareta číslo 37.“ – nahrávka každého čísla sa vygeneruje raz.' ),
 		array( '1.0.62', '19. 12. 2026', 'Hlásenia k 🚬 – počujú všetci v hovore: „{meno} si išiel zapáliť. Už tretíkrát.“ (počíta sa za deň) a „{meno} sa spokojne vrátil z cigarety.“ Texty sa dajú zmeniť v Hlasové hlásenia.' ),

@@ -74,8 +74,21 @@
 .myc-note { font-size: 12px; color: var(--myc-dim); padding: 4px 4px 0; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 8px; }
 .myc-guest { text-align: center; color: var(--myc-dim); padding: 4px; }
 .myc-guest .myc-btn { margin-left: 8px; }
-.myc-who { padding: 8px 14px; font-size: 13px; border-bottom: 1px solid var(--myc-line); background: #ffffff06; display: none; }
-.myc-who.on { display: block; }
+/* 1.0.65: Kto je online – okienko pod hlavičkou (smerom dole), prihlásení aj hostia */
+.myc-who { position: fixed; top: 60px; right: 20px; z-index: 2147483000; width: min(300px, calc(100vw - 20px)); max-height: min(420px, calc(100vh - 90px)); overflow: auto; padding: 6px 0 8px; font-size: 13px; background: var(--myc-bg2); border: 1px solid var(--myc-line); border-radius: 12px; box-shadow: 0 12px 34px #000a; display: none; transform-origin: top right; }
+.myc-who.on { display: block; animation: myc-whoin .14s ease-out; }
+@keyframes myc-whoin { from { opacity: 0; transform: translateY(-6px) scale(.98); } }
+.myc-who-h { padding: 6px 14px 8px; font-weight: 600; border-bottom: 1px solid var(--myc-line); margin-bottom: 4px; }
+.myc-who-g { padding: 8px 14px 4px; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--myc-dim); }
+.myc-who-r { display: flex; align-items: center; gap: 10px; padding: 5px 14px; }
+.myc-who-r .myc-av { width: 30px; height: 30px; flex: 0 0 30px; font-size: 13px; }
+.myc-who-t { display: flex; flex-direction: column; min-width: 0; }
+.myc-who-t b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.myc-who-t small { color: var(--myc-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.myc-who-r.guest b { font-weight: 500; opacity: .85; }
+.myc-who-gav { display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; background: #ffffff14; }
+.myc-who-e { padding: 8px 14px; color: var(--myc-dim); }
+.myc-online { cursor: pointer; }
 .myc-toast { position: absolute; left: 12px; right: 12px; bottom: 70px; background: #7f1d1d; color: #fff; padding: 8px 10px; border-radius: 8px; font-size: 13px; display: none; }
 .myc-toast.on { display: block; }
 .myc-lock { font-size: 11px; color: var(--myc-dim); text-align: center; padding: 6px 12px 2px; }
@@ -1624,3 +1637,4 @@ html.myc-noto-on .myc-emot, html.myc-noto-on .myc-emoquick button, html.myc-noto
 .myc-tsmoke { position: absolute; top: 6px; left: 8px; z-index: 2; font-size: 20px; line-height: 1; filter: drop-shadow(0 1px 3px #000c); animation: myc-smoke 2.4s ease-in-out infinite; }
 @keyframes myc-smoke { 50% { transform: translateY(-2px) rotate(-6deg); } }
 .myc-cctl button[data-c="smoke"].on { background: #f59e0b33; border-color: #f59e0b; }
+.myc-th-light .myc-who { background: #fff; box-shadow: 0 12px 34px #0003; } /* 1.0.65 */

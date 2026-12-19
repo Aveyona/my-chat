@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const MYC_DB = 29; // 1.0.37: Bazár len pre prihlásených
+const MYC_DB = 30; // 1.0.65: online hostia (gpresence)
 const MYC_E2E_KEEP = 2 * HOUR_IN_SECONDS; // (už sa nepoužíva na mazanie: šifrované sa mažú len podľa miestnosti alebo časovača)
 const MYC_KEEP = DAY_IN_SECONDS; // okno pre počty správ (za 24 h) a prehľad v administrácii; mazanie len podľa keep miestnosti
 const MYC_ONLINE = 75; // online = celý dopyt za posledných 75 s (prehliadač ho posiela aspoň raz za 30 s)
@@ -83,6 +83,15 @@ function myc_install() {
 		seen int(10) unsigned NOT NULL,
 		room_id bigint(20) unsigned NOT NULL DEFAULT 0,
 		PRIMARY KEY  (user_id),
+		KEY seen (seen)
+	) $c;" );
+	// 1.0.65: hostia s otvoreným chatom (kto je online) – kľúč prezývky alebo prehliadača, žiadne osobné údaje
+	dbDelta( 'CREATE TABLE ' . myc_t( 'gpresence' ) . " (
+		k char(32) NOT NULL,
+		nick varchar(60) NOT NULL DEFAULT '',
+		seen int(10) unsigned NOT NULL,
+		room_id bigint(20) unsigned NOT NULL DEFAULT 0,
+		PRIMARY KEY  (k),
 		KEY seen (seen)
 	) $c;" );
 	dbDelta( 'CREATE TABLE ' . myc_t( 'reports' ) . " (

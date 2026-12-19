@@ -4566,19 +4566,60 @@
 			});
 			S.online = list;
 		}
-		var n = S.online.length;
+		var gon = S.gon || [];
+		var n = S.online.length + gon.length;
 		onlineEl.textContent = n ? n + ' online' : '';
+		onlineEl.title = 'Kto je online' + (gon.length ? ' (' + S.online.length + ' prihlásených, ' + gon.length + ' hostí)' : '');
 		if (APP) {
 			root.querySelector('.myc-online2').textContent = n ? n + ' online' : '';
 		}
+		// 1.0.65: okienko „Kto je online“ – prihlásení s fotkou a miestnosťou, pod nimi hostia
 		whoEl.innerHTML = '';
-		if (n) {
-			whoEl.appendChild(document.createTextNode('Online: ' + S.online.map(function (o) {
-				var r = roomById(o.room);
-				return o.name + (r ? ' (' + r.name + ')' : '');
-			}).join(', ')));
+		var hd = el('div', 'myc-who-h', '🟢 Kto je online (' + n + ')');
+		whoEl.appendChild(hd);
+		var row = function (av, name, sub, cls) {
+			var r = el('div', 'myc-who-r' + (cls ? ' ' + cls : ''));
+			r.appendChild(av);
+			var t = el('span', 'myc-who-t');
+			t.appendChild(el('b', '', name));
+			if (sub) {
+				t.appendChild(el('small', '', sub));
+			}
+			r.appendChild(t);
+			return r;
+		};
+		var rn = function (id) {
+			var r = roomById(id);
+			return r ? (r.icon ? r.icon + ' ' : '') + r.name : '';
+		};
+		if (S.online.length) {
+			whoEl.appendChild(el('div', 'myc-who-g', 'Prihlásení · ' + S.online.length));
+			S.online.forEach(function (o) {
+				var x = row(avatarEl({ name: o.name, av: o.av || '' }, 'myc-av'), o.name + (S.me && o.id === S.me.id ? ' (ja)' : ''), rn(o.room));
+				whoEl.appendChild(x);
+			});
+		}
+		if (gon.length) {
+			whoEl.appendChild(el('div', 'myc-who-g', 'Hostia · ' + gon.length));
+			gon.forEach(function (g) {
+				whoEl.appendChild(row(el('span', 'myc-av myc-who-gav', '👤'), g.nick ? g.nick + ' (hosť)' : 'Hosť bez prezývky', rn(g.room) || 'číta chat', 'guest'));
+			});
+		}
+		if (!n) {
+			whoEl.appendChild(el('div', 'myc-who-e', 'Nikto ďalší nie je online.'));
 		}
 	};
+	// okienko sa zavrie klikom mimo neho alebo klávesom Esc
+	document.addEventListener('pointerdown', function (e) {
+		if (whoEl.classList.contains('on') && !whoEl.contains(e.target) && !e.target.closest('[data-a="who"]')) {
+			whoEl.classList.remove('on');
+		}
+	}, true);
+	document.addEventListener('keydown', function (e) {
+		if (e.key === 'Escape' && whoEl.classList.contains('on')) {
+			whoEl.classList.remove('on');
+		}
+	});
 	// položka Vysielačka v zozname (medzi Všeobecné a Správy)
 	var wtDone = false;
 	var wtEntry = function () {
@@ -16230,6 +16271,7 @@
 			}
 			S.polled = true;
 			S.onlineWeb = d.online || [];
+			S.gon = d.gon || []; // 1.0.65: hostia online
 			S.online = S.onlineWeb;
 			if (d.wst) {
 				S.wst = d.wst;
@@ -16406,6 +16448,10 @@
 			}
 			showRooms();
 		} else if (b.dataset.a === 'who') {
+			// 1.0.65: okienko pod počtom online (smerom dole)
+			var wr = b.getBoundingClientRect();
+			whoEl.style.top = Math.round(wr.bottom + 6) + 'px';
+			whoEl.style.right = Math.max(8, Math.round(window.innerWidth - wr.right - 6)) + 'px';
 			whoEl.classList.toggle('on');
 		}
 	});

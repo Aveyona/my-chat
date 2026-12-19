@@ -353,6 +353,17 @@ function myc_rest_poll( WP_REST_Request $req ) {
 		return rest_ensure_response( array( 'now' => $now, 'messages' => array(), 'rooms' => array(), 'xban' => myc_ban_out( $xb ) ) );
 	}
 
+	if ( ! $me ) {
+		// 1.0.65: hosť s otvoreným chatom – do zoznamu online (zápis najviac raz za 20 s)
+		$gk = md5( $gid ? 'g' . $gid : myc_ip_hash() . '|' . substr( (string) ( $_SERVER['HTTP_USER_AGENT'] ?? '' ), 0, 200 ) ); // phpcs:ignore
+		if ( ! get_transient( 'myc_gp_' . $gk ) ) {
+			set_transient( 'myc_gp_' . $gk, 1, 20 );
+			$wpdb->replace( myc_t( 'gpresence' ), array( 'k' => $gk, 'nick' => $guest ? mb_substr( (string) $guest['nick'], 0, 60 ) : '', 'seen' => $now, 'room_id' => $room ) );
+			if ( 1 === wp_rand( 1, 200 ) ) {
+				$wpdb->query( $wpdb->prepare( 'DELETE FROM ' . myc_t( 'gpresence' ) . ' WHERE seen < %d', $now - DAY_IN_SECONDS ) ); // phpcs:ignore
+			}
+		}
+	}
 	if ( $me ) {
 		$wpdb->replace( myc_t( 'presence' ), array( 'user_id' => $me, 'seen' => $now, 'room_id' => $room ) );
 		if ( function_exists( 'myc_newbie_hello' ) ) {
@@ -468,6 +479,11 @@ function myc_rest_poll( WP_REST_Request $req ) {
 		$l = myc_user_look( (int) $o['user_id'] );
 		return array( 'id' => (int) $o['user_id'], 'name' => myc_name( (int) $o['user_id'] ), 'room' => (int) $o['room_id'], 'av' => $l['av'], 'st' => $l['st'], 'sx' => $l['sx'] );
 	}, $on ) );
+	// 1.0.65: hostia online (prezývka alebo bez nej, miestnosť len ak je verejná)
+	$out['gon']    = array_values( array_map( function ( $g ) {
+		$r = (int) $g['room_id'] ? myc_room( (int) $g['room_id'] ) : null;
+		return array( 'nick' => (string) $g['nick'], 'room' => $r && 'room' === $r['kind'] && empty( $r['secret'] ) ? (int) $r['id'] : 0 );
+	}, (array) $wpdb->get_results( $wpdb->prepare( 'SELECT nick, room_id FROM ' . myc_t( 'gpresence' ) . ' WHERE seen >= %d ORDER BY seen DESC LIMIT 100', $now - MYC_ONLINE ), ARRAY_A ) ) ); // phpcs:ignore
 	$out['wst']    = $me && function_exists( 'myc_live_token' ) && myc_live_ws() ? myc_live_token( $me ) : '';
 	$out['ver']    = myc_asset_ver( 'chat.js' ); // 0.97.1: otvorené okná zistia novú verziu
 	$out['gone']   = array_slice( (array) get_option( 'myc_gone', array() ), 0, 30 );
