@@ -4561,7 +4561,7 @@
 					var w = (S.onlineWeb || []).filter(function (o) {
 						return o.id === p.id;
 					})[0];
-					list.push({ id: p.id, name: p.name || (w && w.name) || 'Používateľ', room: w ? w.room : 0 });
+					list.push({ id: p.id, name: p.name || (w && w.name) || 'Používateľ', room: w ? w.room : 0, av: (w && w.av) || p.av || '' }); // 1.0.67: aj fotka
 				}
 			});
 			S.online = list;

@@ -118,6 +118,7 @@ function myc_roadmap() {
 /** Denník zmien: verzia, dátum, zmena (najnovšie navrchu). */
 function myc_changelog() {
 	return array(
+		array( '1.0.67', '19. 12. 2026', 'Kto je online: aj fotky (profilové obrázky) pri prihlásených.' ),
 		array( '1.0.66', '19. 12. 2026', 'Okienko Kto je online je presne pod počtom online.' ),
 		array( '1.0.65', '19. 12. 2026', 'Kto je online: klik na „N online“ otvorí okienko smerom dole – prihlásení s fotkou a miestnosťou, pod nimi hostia (s prezývkou alebo „Hosť bez prezývky“). Počet online zahŕňa aj hostí s otvoreným chatom.' ),
 		array( '1.0.64', '19. 12. 2026', '🚬: ďalšia cigareta najskôr 60 s po predchádzajúcej – keď stlačíš skôr, zaznie „Fajčíš príliš často.“ a cigareta sa nezačne ani nezapočíta (predtým ostávalo číslo rovnaké).' ),
