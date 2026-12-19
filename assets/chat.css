@@ -71,7 +71,7 @@
 .myc-nick:focus { border-color: var(--myc-acc); }
 .myc-note a { color: var(--myc-acc2); }
 .myc-gnote { padding-top: 2px; }
-.myc-note { font-size: 12px; color: var(--myc-dim); padding: 4px 4px 0; display: flex; justify-content: space-between; gap: 8px; }
+.myc-note { font-size: 12px; color: var(--myc-dim); padding: 4px 4px 0; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 8px; }
 .myc-guest { text-align: center; color: var(--myc-dim); padding: 4px; }
 .myc-guest .myc-btn { margin-left: 8px; }
 .myc-who { padding: 8px 14px; font-size: 13px; border-bottom: 1px solid var(--myc-line); background: #ffffff06; display: none; }
@@ -1480,7 +1480,7 @@ img.myc-gif { max-width: min(320px, 100%); max-height: 260px; border-radius: 10p
 .myc-cctl .myc-cend { border-color: #e3182b88; }
 
 /* len text (0.94.0) */
-.myc-note .myc-txon { color: #fbbf24; margin-right: 10px; }
+.myc-note .myc-txon { color: #fbbf24; display: block; width: 100%; margin: 0 0 2px; } /* 1.0.57: pod sebou, nie vedľa seba */
 
 /* 0.95.0: kompaktná lišta akcií pod správou (návrh 3) – 👍 😊 ↩️ ⋯, menu so zvyškom */
 @media (pointer: fine), (hover: hover) {

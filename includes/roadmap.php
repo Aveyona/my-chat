@@ -118,6 +118,7 @@ function myc_roadmap() {
 /** Denník zmien: verzia, dátum, zmena (najnovšie navrchu). */
 function myc_changelog() {
 	return array(
+		array( '1.0.57', '19. 12. 2026', 'Popisy pod poľom na písanie (napr. „Bez príloh, GIF-ov a nálepiek“ a „Enter pošle…“) sú pod sebou, nie vedľa seba.' ),
 		array( '1.0.56', '18. 12. 2026', 'Hlasové hlásenia v hovore (vstup do miestnosti, odchod, zdieľanie…) sú predvolene na polovičnej hlasitosti; vlastnú hlasitosť si každý nastaví v Nastaveniach → Mikrofón a zvuk → Hlasitosť hlásení.' ),
 		array( '1.0.55', '18. 12. 2026', 'Tlačidlo doplnku je v lište hovoru (pred Odísť), nie pri písaní správy: 🖱 Vzdialené ovládanie (My Remote Desktop).' ),
 		array( '1.0.54', '18. 12. 2026', 'Rozšírenia od iných doplnkov: tlačidlo pri písaní a vlastná karta v správe (window.MYC_EXT, filter myc_ext_scripts). Prvé použitie: 🖥 Vzdialené ovládanie z doplnku My Remote Desktop.' ),
