@@ -118,6 +118,7 @@ function myc_roadmap() {
 /** Denník zmien: verzia, dátum, zmena (najnovšie navrchu). */
 function myc_changelog() {
 	return array(
+		array( '1.0.63', '19. 12. 2026', '🚬 počítadlo: každý prihlásený má vlastné pri účte (nie v prehliadači), stále rastie a nenuluje sa. Hlásenie: „{meno} si išiel zapáliť. Cigareta číslo 37.“ – nahrávka každého čísla sa vygeneruje raz.' ),
 		array( '1.0.62', '19. 12. 2026', 'Hlásenia k 🚬 – počujú všetci v hovore: „{meno} si išiel zapáliť. Už tretíkrát.“ (počíta sa za deň) a „{meno} sa spokojne vrátil z cigarety.“ Texty sa dajú zmeniť v Hlasové hlásenia.' ),
 		array( '1.0.61', '19. 12. 2026', 'Hovor: tlačidlo 🚬 v lište – idem si zapáliť (AFK). Ostatní vidia pri tvojej dlaždici 🚬 a stlmený obrázok; mikrofón ani zvuk sa nevypnú. Ďalší klik ho vypne.' ),
 		array( '1.0.60', '19. 12. 2026', 'Oprava: v bubline na webe (aj na mobile) sa po ťuknutí na Vysielačku nič neukázalo – zoznam miestností ju hneď prekreslil.' ),

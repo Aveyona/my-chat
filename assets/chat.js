@@ -1378,7 +1378,7 @@
 				// 1.0.61: fajčí (AFK)
 				t.classList.add('smoke');
 				var sm = el('span', 'myc-tsmoke', '🚬');
-				sm.title = (local ? 'Fajčíš' : (p.name || '') + ' fajčí') + ' (AFK)' + (+p.attributes.smoke > 1 ? ' – dnes už ' + p.attributes.smoke + '. cigareta' : '');
+				sm.title = (local ? 'Fajčíš' : (p.name || '') + ' fajčí') + ' (AFK)' + (+p.attributes.smoke > 0 ? ' – cigareta číslo ' + p.attributes.smoke : '');
 				t.appendChild(sm);
 			}
 			// hlasitosť tohto človeka (len u mňa, pamätá sa v prehliadači)
@@ -2275,15 +2275,17 @@
 				} else if (c === 'smoke') {
 					// 1.0.61: 🚬 len ukazovateľ (AFK) – mikrofón ani zvuk nemení; ostatní ho vidia cez atribúty LiveKitu
 					var sOn = !smokeOn(lp);
-					var day = new Date().toISOString().slice(0, 10);
-					var sn = store.get('smokeDay') === day ? (+store.get('smokeN') || 0) : 0;
-					if (sOn) {
-						sn++;
-						store.set('smokeDay', day);
-						store.set('smokeN', String(sn));
-					}
-					lp.setAttributes({ smoke: sOn ? String(sn) : '' }).then(function () {
-						Ann.smoke(lp, sOn ? sn : 0); // 1.0.62: počuje aj ten, kto ide fajčiť
+					// 1.0.63: počítadlo je pri účte na serveri (každý vlastné, stále rastie); hosť bez počítadla
+					(sOn && S.me && !S.me.guest ? api('smoke', { method: 'POST' }).then(function (d) {
+						return String((d && d.n) || 'x');
+					}, function () {
+						return 'x';
+					}) : Promise.resolve(sOn ? 'x' : '')).then(function (val) {
+						return lp.setAttributes({ smoke: val }).then(function () {
+							return val;
+						});
+					}).then(function (val) {
+						Ann.smoke(lp, val); // 1.0.62: počuje aj ten, kto ide fajčiť
 						render();
 						toast(sOn ? '🚬 Ostatní vidia, že si si išiel zapáliť.' : 'Si späť – 🚬 zmizlo.');
 					}, function () {
@@ -2510,7 +2512,7 @@
 					rm.on(E.ParticipantAttributesChanged, function (ch, p) {
 						render(); // 1.0.61: 🚬 zapol / vypol
 						if (ch && 'smoke' in ch && p && p !== rm.localParticipant) {
-							Ann.smoke(p, +ch.smoke || 0); // 1.0.62: hlásenie pre ostatných
+							Ann.smoke(p, ch.smoke || ''); // 1.0.62: hlásenie pre ostatných
 						}
 					});
 				}
@@ -2760,14 +2762,21 @@
 			});
 		};
 		// 1.0.62: 🚬 – „{meno} si išiel zapáliť. Už tretíkrát.“ / „{meno} sa spokojne vrátil z cigarety.“ (počujú všetci v hovore)
-		Ann.smoke = function (p, n) {
-			if (!n) {
+		Ann.smoke = function (p, val) {
+			if (!val || val === '0') {
 				Ann.person(p, 'smoke_back');
 				return;
 			}
+			var n = parseInt(val, 10);
+			// 1.0.63: „Cigareta číslo N.“ – nahrávka čísla sa vygeneruje raz pre všetkých
+			var cnt = n > 0 && S.me && !S.me.guest ? api('ann/count/' + n).catch(function () {
+				return {};
+			}) : Promise.resolve({});
 			Ann.person(p, 'smoke').then(function () {
-				if (n >= 2) {
-					Ann.say(n > 10 ? 'smoke_nx' : 'smoke_n' + n);
+				return cnt;
+			}).then(function (x) {
+				if (x && x.url) {
+					Ann.play(x.url);
 				}
 			});
 		};

@@ -35,16 +35,7 @@ function myc_ann_lines() {
 		'smoke_name' => array( 'Prihlásený si išiel zapáliť – {meno} sa nahradí menom', '{meno} si išiel zapáliť.' ),
 		'smoke_back' => array( 'Niekto sa vrátil z cigarety (hosť alebo mená vypnuté)', 'Niekto sa spokojne vrátil z cigarety.' ),
 		'smoke_back_name' => array( 'Prihlásený sa vrátil z cigarety – {meno} sa nahradí menom', '{meno} sa spokojne vrátil z cigarety.' ),
-		'smoke_n2'   => array( 'Po mene: druhá cigareta v ten deň', 'Už druhýkrát.' ),
-		'smoke_n3'   => array( 'Po mene: tretia cigareta', 'Už tretíkrát.' ),
-		'smoke_n4'   => array( 'Po mene: štvrtá cigareta', 'Už štvrtýkrát.' ),
-		'smoke_n5'   => array( 'Po mene: piata cigareta', 'Už piatykrát.' ),
-		'smoke_n6'   => array( 'Po mene: šiesta cigareta', 'Už šiestykrát.' ),
-		'smoke_n7'   => array( 'Po mene: siedma cigareta', 'Už siedmykrát.' ),
-		'smoke_n8'   => array( 'Po mene: ôsma cigareta', 'Už ôsmykrát.' ),
-		'smoke_n9'   => array( 'Po mene: deviata cigareta', 'Už deviatykrát.' ),
-		'smoke_n10'  => array( 'Po mene: desiata cigareta', 'Už desiatykrát.' ),
-		'smoke_nx'   => array( 'Po mene: jedenásta a ďalšia cigareta', 'Zase. Už som prestala počítať.' ),
+		'smoke_count' => array( 'Po mene: koľká cigareta – {n} sa nahradí číslom (počítadlo každého používateľa, stále rastie)', 'Cigareta číslo {n}.' ),
 		'lost'       => array( 'Spojenie sa prerušilo', 'Bol si odpojený.' ),
 		'back'       => array( 'Spojenie sa obnovilo', 'Spojenie obnovené.' ),
 		'end'        => array( 'Hovor skončil (odchod, ukončenie pre všetkých)', 'Hovor bol ukončený. Dovidenia.' ),
@@ -162,7 +153,7 @@ function myc_ann_urls() {
 	foreach ( $c['text'] as $id => $t ) {
 		if ( ! empty( $c['own'][ $id ] ) ) {
 			$out[ $id ] = (string) $c['own'][ $id ];
-		} elseif ( false === strpos( $t, '{meno}' ) ) {
+		} elseif ( false === strpos( $t, '{meno}' ) && false === strpos( $t, '{n}' ) ) {
 			$u = myc_ann_file( $id, $t, false );
 			if ( $u ) {
 				$out[ $id ] = $u;
@@ -232,6 +223,45 @@ add_action( 'rest_api_init', function () {
 				$out[ $k ] = is_wp_error( $has ) ? '' : $has;
 			}
 			return $out;
+		},
+	) );
+	// 1.0.63: 🚬 počítadlo – každý prihlásený má vlastné, stále rastie (user meta myc_smoke_n)
+	register_rest_route( 'my-chat/v1', '/smoke', array(
+		'methods'             => 'POST',
+		'permission_callback' => 'is_user_logged_in',
+		'callback'            => function () {
+			$uid  = get_current_user_id();
+			$last = (int) get_user_meta( $uid, 'myc_smoke_at', true );
+			$n    = (int) get_user_meta( $uid, 'myc_smoke_n', true );
+			if ( time() - $last >= 60 ) { // zapnúť a hneď vypnúť sa nepočíta dvakrát
+				++$n;
+				update_user_meta( $uid, 'myc_smoke_n', $n );
+				update_user_meta( $uid, 'myc_smoke_at', time() );
+			}
+			return array( 'n' => max( 1, $n ) );
+		},
+	) );
+	// nahrávka „Cigareta číslo N.“ – každé číslo sa vygeneruje raz a platí pre všetkých
+	register_rest_route( 'my-chat/v1', '/ann/count/(?P<n>\d+)', array(
+		'methods'             => 'GET',
+		'permission_callback' => 'is_user_logged_in',
+		'callback'            => function ( WP_REST_Request $r ) {
+			$c = myc_ann_cfg();
+			$n = (int) $r['n'];
+			if ( ! $c['on'] || ! $c['voice'] || $n < 1 || $n > 100000 || empty( $c['text']['smoke_count'] ) ) {
+				return array( 'url' => '' );
+			}
+			$t   = str_replace( '{n}', (string) $n, $c['text']['smoke_count'] );
+			$has = myc_ann_file( 'smoke-' . $n, $t, false );
+			if ( ! $has ) {
+				$cnt = (int) get_transient( 'myc_ann_day' );
+				if ( $cnt >= 200 ) {
+					return array( 'url' => '' );
+				}
+				set_transient( 'myc_ann_day', $cnt + 1, DAY_IN_SECONDS );
+				$has = myc_ann_file( 'smoke-' . $n, $t, true );
+			}
+			return array( 'url' => is_wp_error( $has ) ? '' : $has );
 		},
 	) );
 	$adm = function () {
@@ -354,6 +384,10 @@ add_action( 'rest_api_init', function () {
 				$t = $c['text'][ $i ];
 				if ( false !== strpos( $t, '{meno}' ) ) {
 					$t = str_replace( '{meno}', 'Robertson', $t ); // ukážka s menom
+					$i = $i . '-ukazka';
+				}
+				if ( false !== strpos( $t, '{n}' ) ) {
+					$t = str_replace( '{n}', '7', $t ); // ukážka s číslom
 					$i = $i . '-ukazka';
 				}
 				$u = myc_ann_file( $i, $t, true );
