@@ -3161,7 +3161,9 @@
 					}
 				});
 				lcd();
-				renderRooms();
+				if (APP) {
+					renderRooms(); // 1.0.60: v bubline by zoznam miestností hneď prekreslil vysielačku (zoznam a obsah sú v jednom okne)
+				}
 			});
 		};
 		// odchod z vysielačky: beží ďalej (príjem), ukáže sa v hornej lište; vypína sa tlačidlom ⏻
