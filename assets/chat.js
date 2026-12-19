@@ -8883,11 +8883,14 @@
 			}
 			return Upl.sapi('upload', { method: 'POST', body: { name: fl.name || 'obrazok.png', size: fl.size, type: fl.type || '', app: 'chat' } }).then(function (r) {
 				var id = r.id, size = r.chunk, off = 0;
-				var next = function () {
+				var stop = function () {
 					if (bar.cancel) {
 						Upl.sapi('files/' + id, { method: 'DELETE' }).catch(function () {});
 						throw new Error('Nahrávanie zrušené.');
 					}
+				};
+				var next = function () {
+					stop();
 					if (off >= fl.size) {
 						return Upl.sapi('upload/' + id + '/done', { method: 'POST' });
 					}
@@ -8900,6 +8903,50 @@
 						return next();
 					});
 				};
+				// 1.0.68: video, zvuk a súbory priamo na NAS (nas.hedlajner.sk); keď NAS nejde, cez hosting od začiatku
+				if (r.nas) {
+					var noff = 0, tries = 0, nsize = r.nchunk || size;
+					var nnext = function () {
+						stop();
+						if (noff >= fl.size) {
+							return { done: true };
+						}
+						return fetch(r.nas + '?o=' + noff, { method: 'POST', headers: { 'Content-Type': 'application/octet-stream' }, body: fl.slice(noff, noff + nsize) }).then(function (res) {
+							return res.json().catch(function () { return {}; }).then(function (g) {
+								if (!res.ok || typeof g.got !== 'number') {
+									throw new Error(g.error || ('NAS ' + res.status));
+								}
+								return g;
+							});
+						}).then(function (g) {
+							noff = g.got;
+							tries = 0;
+							bar.set(fl.size ? noff / fl.size : 1);
+							return nnext();
+						}, function (e) {
+							if (bar.cancel) {
+								return stop();
+							}
+							if (++tries <= 3) { // krátky výpadok – skúsiť znova od toho istého miesta
+								return new Promise(function (ok) { setTimeout(ok, 1500 * tries); }).then(nnext);
+							}
+							throw e;
+						});
+					};
+					return nnext().then(function () {
+						return Upl.sapi('upload/' + id + '/done', { method: 'POST', body: { nas: 1 } });
+					}, function (e) {
+						if (bar.cancel || /zrušené/.test(e.message || '')) {
+							throw e;
+						}
+						if (window.console) {
+							console.warn('[My Chat] nahrávanie na NAS zlyhalo, idem cez hosting:', e.message);
+						}
+						off = 0;
+						bar.set(0);
+						return next();
+					});
+				}
 				return next();
 			});
 		},
