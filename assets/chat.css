@@ -75,7 +75,7 @@
 .myc-guest { text-align: center; color: var(--myc-dim); padding: 4px; }
 .myc-guest .myc-btn { margin-left: 8px; }
 /* 1.0.65: Kto je online – okienko pod hlavičkou (smerom dole), prihlásení aj hostia */
-.myc-who { position: fixed; top: 60px; right: 20px; z-index: 2147483000; width: min(300px, calc(100vw - 20px)); max-height: min(420px, calc(100vh - 90px)); overflow: auto; padding: 6px 0 8px; font-size: 13px; background: var(--myc-bg2); border: 1px solid var(--myc-line); border-radius: 12px; box-shadow: 0 12px 34px #000a; display: none; transform-origin: top right; }
+.myc-who { position: absolute; top: 46px; right: 10px; z-index: 50; width: min(300px, calc(100% - 20px)); max-height: min(420px, calc(100% - 70px)); overflow: auto; padding: 6px 0 8px; font-size: 13px; background: var(--myc-bg2); border: 1px solid var(--myc-line); border-radius: 12px; box-shadow: 0 12px 34px #000a; display: none; transform-origin: top right; }
 .myc-who.on { display: block; animation: myc-whoin .14s ease-out; }
 @keyframes myc-whoin { from { opacity: 0; transform: translateY(-6px) scale(.98); } }
 .myc-who-h { padding: 6px 14px 8px; font-weight: 600; border-bottom: 1px solid var(--myc-line); margin-bottom: 4px; }

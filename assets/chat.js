@@ -16450,8 +16450,9 @@
 		} else if (b.dataset.a === 'who') {
 			// 1.0.65: okienko pod počtom online (smerom dole)
 			var wr = b.getBoundingClientRect();
-			whoEl.style.top = Math.round(wr.bottom + 6) + 'px';
-			whoEl.style.right = Math.max(8, Math.round(window.innerWidth - wr.right - 6)) + 'px';
+			var pr = panel.getBoundingClientRect(); // poloha voči oknu chatu (panel s rozmazaním je „kontajner“ aj pre fixed)
+			whoEl.style.top = Math.round(wr.bottom - pr.top + 6) + 'px';
+			whoEl.style.right = Math.max(8, Math.round(pr.right - wr.right - 6)) + 'px';
 			whoEl.classList.toggle('on');
 		}
 	});
