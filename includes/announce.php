@@ -35,6 +35,7 @@ function myc_ann_lines() {
 		'smoke_name' => array( 'Prihlásený si išiel zapáliť – {meno} sa nahradí menom', '{meno} si išiel zapáliť.' ),
 		'smoke_back' => array( 'Niekto sa vrátil z cigarety (hosť alebo mená vypnuté)', 'Niekto sa spokojne vrátil z cigarety.' ),
 		'smoke_back_name' => array( 'Prihlásený sa vrátil z cigarety – {meno} sa nahradí menom', '{meno} sa spokojne vrátil z cigarety.' ),
+		'smoke_often' => array( 'Stlačil 🚬 príliš skoro po predchádzajúcej cigarete (počuje len on)', 'Fajčíš príliš často.' ),
 		'smoke_count' => array( 'Po mene: koľká cigareta – {n} sa nahradí číslom (počítadlo každého používateľa, stále rastie)', 'Cigareta číslo {n}.' ),
 		'lost'       => array( 'Spojenie sa prerušilo', 'Bol si odpojený.' ),
 		'back'       => array( 'Spojenie sa obnovilo', 'Spojenie obnovené.' ),
@@ -233,12 +234,14 @@ add_action( 'rest_api_init', function () {
 			$uid  = get_current_user_id();
 			$last = (int) get_user_meta( $uid, 'myc_smoke_at', true );
 			$n    = (int) get_user_meta( $uid, 'myc_smoke_n', true );
-			if ( time() - $last >= 60 ) { // zapnúť a hneď vypnúť sa nepočíta dvakrát
-				++$n;
-				update_user_meta( $uid, 'myc_smoke_n', $n );
-				update_user_meta( $uid, 'myc_smoke_at', time() );
+			$wait = (int) apply_filters( 'myc_smoke_gap', 60 ); // 1.0.64: ďalšia cigareta najskôr o 60 s
+			if ( $last && time() - $last < $wait ) {
+				return array( 'often' => true, 'n' => $n, 'wait' => $wait - ( time() - $last ) );
 			}
-			return array( 'n' => max( 1, $n ) );
+			++$n;
+			update_user_meta( $uid, 'myc_smoke_n', $n );
+			update_user_meta( $uid, 'myc_smoke_at', time() );
+			return array( 'n' => $n );
 		},
 	) );
 	// nahrávka „Cigareta číslo N.“ – každé číslo sa vygeneruje raz a platí pre všetkých

@@ -2277,6 +2277,12 @@
 					var sOn = !smokeOn(lp);
 					// 1.0.63: počítadlo je pri účte na serveri (každý vlastné, stále rastie); hosť bez počítadla
 					(sOn && S.me && !S.me.guest ? api('smoke', { method: 'POST' }).then(function (d) {
+						if (d && d.often) {
+							// 1.0.64: príliš skoro po predchádzajúcej – nezačne sa ani nezapočíta
+							Ann.say('smoke_often');
+							toast('🚬 Fajčíš príliš často – ďalšia cigareta o ' + Math.max(1, +d.wait || 0) + ' s.');
+							throw { often: true };
+						}
 						return String((d && d.n) || 'x');
 					}, function () {
 						return 'x';
@@ -2288,7 +2294,10 @@
 						Ann.smoke(lp, val); // 1.0.62: počuje aj ten, kto ide fajčiť
 						render();
 						toast(sOn ? '🚬 Ostatní vidia, že si si išiel zapáliť.' : 'Si späť – 🚬 zmizlo.');
-					}, function () {
+					}, function (er) {
+						if (er && er.often) {
+							return;
+						}
 						toast('🚬 sa nepodarilo zapnúť – odíď z hovoru a pripoj sa znova.');
 					});
 				} else if (c === 'snd') {
