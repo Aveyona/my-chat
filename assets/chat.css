@@ -355,9 +355,10 @@
 .wt-note b { color: #7c2d12; }
 .wt-mic { height: 14px; margin: 14px auto 0; width: 70px; border-radius: 7px; background: repeating-linear-gradient(90deg, #44403c 0 4px, transparent 4px 8px); opacity: .7; }
 /* vysielačka: bez pozadia panela, vidno obrázok pozadia stránky */
-.myc-wtmode .myc-panel { background: transparent !important; box-shadow: none !important; border-color: transparent !important; backdrop-filter: none !important; }
-.myc-wtmode .myc-panel .myc-head { background: transparent; border-bottom-color: transparent; text-shadow: 0 1px 4px #000; }
-.myc-wtmode .myc-body { background: transparent !important; }
+/* 1.0.59: len v aplikácii (chat.hedlajner.sk) – v bubline na webe by cez priesvitný panel presvitala stránka */
+.myc-app.myc-wtmode .myc-panel { background: transparent !important; box-shadow: none !important; border-color: transparent !important; backdrop-filter: none !important; }
+.myc-app.myc-wtmode .myc-panel .myc-head { background: transparent; border-bottom-color: transparent; text-shadow: 0 1px 4px #000; }
+.myc-app.myc-wtmode .myc-body { background: transparent !important; }
 
 /* obrázok v správe (uploads/my-chat-media) */
 .myc-imga { display: block; margin: 6px 0 2px; }

@@ -15785,6 +15785,7 @@
 			root.classList.toggle('side-open');
 			return;
 		}
+		WT.close(); // 1.0.59: po odchode z vysielačky zoznam miestností nesmie ostať priesvitný
 		S.room = 0;
 		msgList = null;
 		store.set('room', '0');
