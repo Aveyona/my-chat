@@ -1618,3 +1618,9 @@ html.myc-noto-on .myc-emot, html.myc-noto-on .myc-emoquick button, html.myc-noto
 /* 1.0.39: asistent pracuje na odpovedi */
 .myc-typing.is-bot::after { content: ''; display: inline-block; width: 6px; height: 6px; margin-left: 6px; border-radius: 50%; background: currentColor; vertical-align: middle; animation: myc-typbot 1s ease-in-out infinite; }
 @keyframes myc-typbot { 0%, 100% { opacity: .25; transform: scale(.8); } 50% { opacity: 1; transform: scale(1.2); } }
+/* 1.0.61: 🚬 fajčí (AFK) – len ukazovateľ */
+.myc-tile.smoke { box-shadow: inset 0 0 0 2px #f59e0b; }
+.myc-tile.smoke .myc-tav, .myc-tile.smoke video { opacity: .55; filter: grayscale(.5); }
+.myc-tsmoke { position: absolute; top: 6px; left: 8px; z-index: 2; font-size: 20px; line-height: 1; filter: drop-shadow(0 1px 3px #000c); animation: myc-smoke 2.4s ease-in-out infinite; }
+@keyframes myc-smoke { 50% { transform: translateY(-2px) rotate(-6deg); } }
+.myc-cctl button[data-c="smoke"].on { background: #f59e0b33; border-color: #f59e0b; }

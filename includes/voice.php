@@ -278,7 +278,7 @@ function myc_rest_voice_token( WP_REST_Request $req ) {
 		'name'     => myc_name( $uid ),
 		'exp'      => time() + 6 * HOUR_IN_SECONDS,
 		'metadata' => wp_json_encode( array( 'av' => $look['av'] ?? '' ) ),
-		'video'    => array( 'room' => myc_lk_room( $room['id'], $voice['k'] ), 'roomJoin' => true, 'canPublish' => true, 'canSubscribe' => true, 'canPublishData' => true ),
+		'video'    => array( 'room' => myc_lk_room( $room['id'], $voice['k'] ), 'roomJoin' => true, 'canPublish' => true, 'canSubscribe' => true, 'canPublishData' => true, 'canUpdateOwnMetadata' => true ), // 1.0.61: 🚬 (atribút smoke)
 	) );
 	return rest_ensure_response( array( 'url' => MYC_LK_URL, 'token' => $tok, 'max' => $max, 'v' => $voice['k'], 'name' => $voice['n'] ) );
 }

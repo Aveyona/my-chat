@@ -1332,6 +1332,9 @@
 			b.classList.toggle('on', !!inHere);
 			b.title = inHere ? 'Odísť z hovoru' : 'Pripojiť sa do hovoru ' + (r && r.voices && r.voices[0] ? r.voices[0].n : '') + ' (mikrofón sa zapne)';
 		};
+		var smokeOn = function (p) {
+			return !!(p && p.attributes && p.attributes.smoke === '1');
+		};
 		var tile = function (p, LK, local) {
 			var t = el('div', 'myc-tile' + (p.isSpeaking ? ' speak' : ''));
 			t.dataset.sid = p.sid;
@@ -1371,6 +1374,13 @@
 			nm.textContent = (p.name || '?') + (local ? ' (ja)' : '');
 			lab.appendChild(nm);
 			t.appendChild(lab);
+			if (smokeOn(p)) {
+				// 1.0.61: fajčí (AFK)
+				t.classList.add('smoke');
+				var sm = el('span', 'myc-tsmoke', '🚬');
+				sm.title = (local ? 'Fajčíš' : (p.name || '') + ' fajčí') + ' (AFK)';
+				t.appendChild(sm);
+			}
 			// hlasitosť tohto človeka (len u mňa, pamätá sa v prehliadači)
 			if (!local) {
 				var vol = volOf(p.identity);
@@ -1658,6 +1668,7 @@
 			blb.style.display = lp.isCameraEnabled ? '' : 'none';
 			set('blur', blurOn(), 'Pozadie je rozmazané (klik vypne)', 'Rozmazať pozadie kamery');
 			set('scr', lp.isScreenShareEnabled, 'Zdieľaš obrazovku (klik ukončí)', 'Zdieľať obrazovku');
+			set('smoke', smokeOn(lp), 'Fajčíš – ostatní vidia pri tebe 🚬 (klik vypne)', 'Idem si zapáliť – ostatní uvidia pri tebe 🚬 (AFK); mikrofón ani zvuk sa nevypnú'); // 1.0.61
 			C2.box.querySelector('[data-c="snd"]').style.display = rm.canPlaybackAudio ? 'none' : '';
 		};
 		// kvalita zdieľania obrazovky: rozlíšenie, FPS a dátový tok (pamätá sa pri účte)
@@ -2170,7 +2181,7 @@
 			C2.box = el('div', 'myc-call');
 			C2.box.style.display = 'none';
 			C2.box.innerHTML = '<div class="myc-cbar"><span class="myc-ctitle"></span><button type="button" data-c="code" class="myc-ccode" style="display:none"></button><button type="button" data-c="lay" title="Rozloženie videa">▦</button><button type="button" data-c="undock" title="Oddokovať hovor do samostatného okna (dá sa presunúť aj na iný monitor)">⧉</button><button type="button" data-c="big" title="Väčšie okno hovoru">⤢</button></div><div class="myc-tiles"></div>' +
-				'<div class="myc-cctl"><button type="button" data-c="snd" class="myc-csnd" style="display:none">🔈 Zapnúť zvuk</button><button type="button" data-c="mic">🎤</button><button type="button" data-c="deaf">🎧</button><button type="button" data-c="cam">📷</button><button type="button" data-c="blur" style="display:none">🌫</button><button type="button" data-c="scr">🖥</button><button type="button" data-c="ring" style="display:none" title="Zazvoniť členom (dostanú okno hovoru a notifikáciu do mobilu)">🔔 Zazvoniť</button><button type="button" data-c="end" class="myc-cend" style="display:none" title="Ukončiť hovor pre všetkých (správca) – všetkých odpojí">⏏ Ukončiť pre všetkých</button><button type="button" data-c="leave" class="myc-cleave" title="Odísť z hovoru">🚪 Odísť</button></div>';
+				'<div class="myc-cctl"><button type="button" data-c="snd" class="myc-csnd" style="display:none">🔈 Zapnúť zvuk</button><button type="button" data-c="smoke" class="myc-csmoke" title="Idem si zapáliť – ostatní uvidia pri tebe 🚬 (AFK); mikrofón ani zvuk sa nevypnú">🚬</button><button type="button" data-c="mic">🎤</button><button type="button" data-c="deaf">🎧</button><button type="button" data-c="cam">📷</button><button type="button" data-c="blur" style="display:none">🌫</button><button type="button" data-c="scr">🖥</button><button type="button" data-c="ring" style="display:none" title="Zazvoniť členom (dostanú okno hovoru a notifikáciu do mobilu)">🔔 Zazvoniť</button><button type="button" data-c="end" class="myc-cend" style="display:none" title="Ukončiť hovor pre všetkých (správca) – všetkých odpojí">⏏ Ukončiť pre všetkých</button><button type="button" data-c="leave" class="myc-cleave" title="Odísť z hovoru">🚪 Odísť</button></div>';
 			// 1.0.55: tlačidlá doplnkov v lište hovoru (window.MYC_EXT[].call) – napr. 🖱 Vzdialené ovládanie (My Remote Desktop), pred Odísť
 			var cctl = C2.box.querySelector('.myc-cctl');
 			extList().forEach(function (x) {
@@ -2261,6 +2272,15 @@
 					} else {
 						scrMenu(b, lp, fail);
 					}
+				} else if (c === 'smoke') {
+					// 1.0.61: 🚬 len ukazovateľ (AFK) – mikrofón ani zvuk nemení; ostatní ho vidia cez atribúty LiveKitu
+					var sOn = !smokeOn(lp);
+					lp.setAttributes({ smoke: sOn ? '1' : '' }).then(function () {
+						render();
+						toast(sOn ? '🚬 Ostatní vidia, že si si išiel zapáliť.' : 'Si späť – 🚬 zmizlo.');
+					}, function () {
+						toast('🚬 sa nepodarilo zapnúť – odíď z hovoru a pripoj sa znova.');
+					});
 				} else if (c === 'snd') {
 					rm.startAudio().then(render);
 				} else if (c === 'blur') {
@@ -2478,6 +2498,11 @@
 						x.remove();
 					});
 				});
+				if (E.ParticipantAttributesChanged) {
+					rm.on(E.ParticipantAttributesChanged, function () {
+						render(); // 1.0.61: 🚬 zapol / vypol
+					});
+				}
 				rm.on(E.ActiveSpeakersChanged, function (sp) {
 					var ids = sp.map(function (p) {
 						return p.sid;
