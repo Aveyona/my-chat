@@ -118,6 +118,7 @@ function myc_roadmap() {
 /** Denník zmien: verzia, dátum, zmena (najnovšie navrchu). */
 function myc_changelog() {
 	return array(
+		array( '1.0.69', '22. 12. 2026', 'Pozadie kamery: v lište hovoru tlačidlo 🖼 s rýchlou ponukou (Žiadne, Rozmazať, Obrázok, Plátno a naposledy použité obrázky) a okno Nastavenie kamery s kartami Pozadie (8 pripravených obrázkov, vlastné nahraté), Chroma key (zelené/modré plátno, farba kliknutím do obrazu alebo automaticky, citlivosť, mäkký okraj, odlesky, jas) a Kamera (výber kamery, zrkadlenie, sila rozmazania). Náhľad „kamera teraz“ a „tak ťa uvidia ostatní“. Všetko len v prehliadači.' ),
 		array( '1.0.68', '19. 12. 2026', 'Videá, zvuk a súbory sa nahrávajú priamo na domáci NAS (nas.hedlajner.sk) po kúskoch 16 MB, hosting sa nezaťaží; obrázky cez hosting (odstránenie GPS); keď NAS nejde, automaticky cez hosting (My Storage 0.9.0, My NAS 0.8.0, nas-stream 1.3.0).' ),
 		array( '1.0.67', '19. 12. 2026', 'Kto je online: aj fotky (profilové obrázky) pri prihlásených.' ),
 		array( '1.0.66', '19. 12. 2026', 'Okienko Kto je online je presne pod počtom online.' ),

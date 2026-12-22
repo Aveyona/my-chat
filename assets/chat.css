@@ -1638,3 +1638,47 @@ html.myc-noto-on .myc-emot, html.myc-noto-on .myc-emoquick button, html.myc-noto
 @keyframes myc-smoke { 50% { transform: translateY(-2px) rotate(-6deg); } }
 .myc-cctl button[data-c="smoke"].on { background: #f59e0b33; border-color: #f59e0b; }
 .myc-th-light .myc-who { background: #fff; box-shadow: 0 12px 34px #0003; } /* 1.0.65 */
+/* 1.0.69: pozadie kamery – rýchla ponuka v lište hovoru a okno Nastavenie kamery */
+.myc-bgpop { position: absolute; z-index: 60; width: min(330px, calc(100% - 16px)); padding: 12px; background: var(--myc-bg2); border: 1px solid var(--myc-line); border-radius: 14px; box-shadow: 0 16px 40px #000b; display: flex; flex-direction: column; gap: 9px; font-size: 13px; }
+.myc-bgpop > b { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--myc-dim); }
+.myc-bgpop > span, .myc-bgbody > span { font-size: 12px; color: var(--myc-dim); }
+.myc-bgms { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.myc-bgm { height: 40px; border-radius: 10px; border: 1px solid var(--myc-line); background: var(--myc-bg); color: var(--myc-text); font: inherit; font-size: 12px; cursor: pointer; padding: 0 4px; }
+.myc-bgm.on { background: var(--myc-acc); border-color: var(--myc-acc); color: #fff; box-shadow: var(--myc-glow); }
+.myc-bgts { display: flex; gap: 6px; }
+.myc-bgts.grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.myc-bgt { flex: 1; height: 46px; min-width: 0; border-radius: 9px; border: 1px solid var(--myc-line); background: #222 center / cover no-repeat; cursor: pointer; padding: 0; color: var(--myc-text); font: inherit; font-size: 12px; }
+.myc-bgt.on { outline: 2px solid var(--myc-acc); outline-offset: 1px; }
+.myc-bgt.add { border-style: dashed; background: transparent; }
+.myc-bgu { position: relative; display: flex; }
+.myc-bgx { position: absolute; top: -6px; right: -6px; width: 22px; height: 22px; border-radius: 50%; border: 0; background: #000c; color: #fff; font-size: 11px; cursor: pointer; }
+.myc-bgmore { border: 0; background: none; color: var(--myc-link); text-align: left; padding: 2px 0; font: inherit; font-size: 13px; cursor: pointer; }
+.myc-bgdlg { position: absolute; inset: 0; z-index: 70; background: #000a; display: grid; place-items: center; padding: 10px; }
+.myc-bgbox { width: min(460px, 100%); max-height: 100%; overflow: auto; background: var(--myc-bg); color: var(--myc-text); border: 1px solid var(--myc-line); border-radius: 16px; box-shadow: 0 20px 60px #000c; padding: 14px; display: flex; flex-direction: column; gap: 10px; font-size: 13px; }
+.myc-bghd { display: flex; align-items: center; justify-content: space-between; font-size: 16px; }
+.myc-bghd button { width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--myc-line); background: transparent; color: var(--myc-text); cursor: pointer; }
+.myc-bgtabs { display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: var(--myc-bg2); border: 1px solid var(--myc-line); }
+.myc-bgtabs button { flex: 1; height: 36px; border-radius: 9px; border: 0; background: transparent; color: var(--myc-dim); font: inherit; cursor: pointer; }
+.myc-bgtabs button.on { background: var(--myc-acc); color: #fff; }
+.myc-bgpv { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.myc-bgpv figure { margin: 0; display: flex; flex-direction: column; gap: 3px; }
+.myc-bgpv video { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 10px; background: #000; border: 1px solid var(--myc-line); transform: scaleX(-1); }
+.myc-bgpv figcaption { font-size: 11px; color: var(--myc-dim); }
+.myc-bgdlg.picking video.raw { cursor: crosshair; outline: 2px dashed var(--myc-acc); }
+.myc-bgbody { display: flex; flex-direction: column; gap: 9px; }
+.myc-bgkc { display: flex; align-items: center; gap: 8px; }
+.myc-bgkc > span { width: 92px; }
+.myc-bgkc button { width: 38px; height: 38px; border-radius: 9px; border: 1px solid var(--myc-line); cursor: pointer; }
+.myc-bgkc button.on { outline: 2px solid var(--myc-acc); outline-offset: 1px; }
+.myc-bgkc button.txt { flex: 1; width: auto; background: var(--myc-bg2); color: var(--myc-text); font: inherit; font-size: 12px; }
+.myc-bgkc i { width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--myc-line); }
+.myc-bgsl { display: grid; grid-template-columns: 92px 1fr 30px; align-items: center; gap: 8px; }
+.myc-bgsl input { accent-color: var(--myc-acc); }
+.myc-bgsl i { font-style: normal; color: var(--myc-dim); text-align: right; }
+.myc-bgwide { height: 40px; border-radius: 10px; border: 1px solid var(--myc-line); background: var(--myc-bg2); color: var(--myc-text); font: inherit; cursor: pointer; }
+.myc-bgwide.red { background: var(--myc-acc); border-color: var(--myc-acc); color: #fff; font-weight: 700; }
+.myc-bgrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.myc-bgrow select { max-width: 62%; background: var(--myc-bg2); color: var(--myc-text); border: 1px solid var(--myc-line); border-radius: 8px; padding: 6px; }
+.myc-bgnote { margin: 0; font-size: 12px; color: var(--myc-dim); }
+.myc-th-light .myc-bgpop, .myc-th-light .myc-bgbox { background: #fff; box-shadow: 0 12px 34px #0003; }
+.myc-th-light .myc-bgm, .myc-th-light .myc-bgtabs, .myc-th-light .myc-bgwide, .myc-th-light .myc-bgkc button.txt { background: #f4f4f5; }
