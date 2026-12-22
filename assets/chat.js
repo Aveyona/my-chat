@@ -1845,6 +1845,9 @@
 			bx.appendChild(vid);
 			var sel = el('select', 'myc-in');
 			bx.appendChild(sel);
+			// 1.0.70: pozadie kamery už v náhľade (rýchla voľba + Viac nastavení)
+			var bgw = el('div', 'myc-cpbg');
+			bx.appendChild(bgw);
 			bx.appendChild(el('small', '', 'Ostatní ťa uvidia až po kliknutí na Zapnúť kameru.'));
 			var bar = el('div', 'bar');
 			var ok = el('button', 'myc-btn', '📷 Zapnúť kameru');
@@ -1864,7 +1867,40 @@
 					st = null;
 				}
 			};
+			var pvKey = function () { // plátno vidno hneď v náhľade; rozmazanie a obrázok sa zapnú s kamerou
+				var raw = st && st.getVideoTracks()[0];
+				if (raw && Bg.mode() === 'key' && Chroma.ok()) {
+					Chroma.init({ track: raw, kind: 'video' }).then(function () {
+						if (st && Chroma.processedTrack) {
+							vid.srcObject = new MediaStream([Chroma.processedTrack]);
+						}
+					}).catch(function () {});
+				} else {
+					Chroma.destroy();
+					if (st) {
+						vid.srcObject = st;
+					}
+				}
+			};
+			var pv = {
+				host: ov,
+				raw: function () {
+					return st ? st.getVideoTracks()[0] : null;
+				},
+				out: function () {
+					return Bg.mode() === 'key' && Chroma.processedTrack ? Chroma.processedTrack : (st ? st.getVideoTracks()[0] : null);
+				},
+				refresh: function () {
+					pvKey();
+					BgUi.mini(bgw, pv);
+				},
+			};
+			BgUi.setPreview(pv);
+			BgUi.mini(bgw, pv);
 			var close = function () {
+				BgUi.setPreview(null);
+				BgUi.closeDlg();
+				Chroma.destroy();
 				stop();
 				ov.remove();
 			};
@@ -1874,6 +1910,7 @@
 				Dev.md.getUserMedia({ video: c ? { deviceId: { exact: c } } : true }).then(function (s) {
 					st = s;
 					vid.srcObject = s;
+					pvKey();
 					return Dev.list();
 				}).then(function (ds) {
 					var cams = ds.filter(function (x) {
@@ -2475,6 +2512,9 @@
 			var pop = null, dlg = null, tab = 'bg';
 			var MODES = [['none', 'Žiadne'], ['blur', 'Rozmazať'], ['img', 'Obrázok'], ['key', 'Plátno']];
 			var host = function () {
+				if (pv && pv.host) {
+					return pv.host;
+				}
 				return C2.box ? (C2.box.closest('.myc-panel') || C2.box.parentElement) : document.body;
 			};
 			var close = function () {
@@ -2549,11 +2589,18 @@
 					closeDlg();
 				}
 			};
+			var pv = null; // 1.0.70: náhľad pred zapnutím kamery
 			var camVid = function () {
+				if (pv) {
+					return pv.raw();
+				}
 				var t = camTrack();
 				return t ? t.mediaStreamTrack : null;
 			};
 			var outVid = function () {
+				if (pv) {
+					return pv.out();
+				}
 				var t = camTrack();
 				var p = t && t.getProcessor ? t.getProcessor() : null;
 				return p && p.processedTrack ? p.processedTrack : (t ? t.mediaStreamTrack : null);
@@ -2652,6 +2699,14 @@
 				sync();
 			};
 			var sync = function () {
+				if (pv && pv.refresh && !sync.busy) {
+					sync.busy = 1;
+					try {
+						pv.refresh();
+					} finally {
+						sync.busy = 0;
+					}
+				}
 				if (pop) {
 					pop.querySelectorAll('[data-bgmode]').forEach(function (b) {
 						b.classList.toggle('on', b.dataset.bgmode === Bg.mode());
@@ -2751,7 +2806,42 @@
 					closeDlg();
 				}
 			});
-			return { open: open, close: close, openDlg: openDlg, closeDlg: closeDlg, sync: sync };
+			// 1.0.70: rýchla voľba pozadia v náhľade kamery (pred zapnutím)
+			var mini = function (box, p) {
+				var m = Bg.mode();
+				box.innerHTML = '<div class="myc-bgms">' + modes(m) + '</div><div class="myc-bgts">' + thumbs(Bg.recent(), m === 'img' || m === 'key' ? Bg.img() : '') + '</div>' +
+					(m === 'blur' || m === 'img' ? '<small class="myc-bgnote">' + (m === 'blur' ? 'Rozmazanie' : 'Obrázok') + ' uvidíš hneď po zapnutí kamery.</small>' : '') +
+					'<button type="button" class="myc-bgmore" data-bgmore="1">Viac nastavení (plátno, vlastný obrázok)…</button>';
+				if (!box.dataset.on) {
+					box.dataset.on = '1';
+					box.addEventListener('click', function (e) {
+						var b = e.target.closest('button');
+						if (!b) {
+							return;
+						}
+						if (b.dataset.bgmode) {
+							store.set('callBg', b.dataset.bgmode);
+							store.set('callBlur', b.dataset.bgmode === 'blur' ? '1' : '0');
+							if (b.dataset.bgmode === 'key' && !store.get('callKey')) {
+								tab = 'key';
+								openDlg();
+							}
+						} else if (b.dataset.bgimg) {
+							Bg.use(b.dataset.bgimg);
+							if (Bg.mode() !== 'key') {
+								store.set('callBg', 'img');
+							}
+							Chroma.cfg();
+						} else if (b.dataset.bgmore) {
+							return openDlg();
+						}
+						p.refresh();
+					});
+				}
+			};
+			return { open: open, close: close, openDlg: openDlg, closeDlg: closeDlg, sync: sync, mini: mini, setPreview: function (x) {
+				pv = x;
+			} };
 		})();
 		// --- zvonenie: okno prichádzajúceho hovoru (zvoní najviac 30 s, Odmietnuť ho schová)
 		var ringBox = null, ringKey = '', ringT = 0, ringAt = 0;

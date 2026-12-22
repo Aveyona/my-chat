@@ -1682,3 +1682,5 @@ html.myc-noto-on .myc-emot, html.myc-noto-on .myc-emoquick button, html.myc-noto
 .myc-bgnote { margin: 0; font-size: 12px; color: var(--myc-dim); }
 .myc-th-light .myc-bgpop, .myc-th-light .myc-bgbox { background: #fff; box-shadow: 0 12px 34px #0003; }
 .myc-th-light .myc-bgm, .myc-th-light .myc-bgtabs, .myc-th-light .myc-bgwide, .myc-th-light .myc-bgkc button.txt { background: #f4f4f5; }
+.myc-cpbg { display: flex; flex-direction: column; gap: 8px; } /* 1.0.70: pozadie v náhľade kamery */
+.myc-cpbg .myc-bgnote { font-size: 12px; }
