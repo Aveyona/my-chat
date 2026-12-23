@@ -2419,9 +2419,43 @@
 		})();
 		// použitie zvoleného režimu na kameru (rozmazanie a obrázok cez MediaPipe, plátno cez Chroma)
 		var bgBusy = Promise.resolve();
+		// 1.0.72: úsporná kamera – s pozadím (rozmazanie, obrázok, plátno) menší obraz a menej snímok, pri zdieľaní
+		// obrazovky ešte menej; spracovanie pozadia tak nezaberie procesor potrebný na zdieľanie (inak prenos seká)
+		var camPerf = function () {
+			var t = camTrack();
+			var mt = t && t.mediaStreamTrack;
+			if (!mt || !mt.applyConstraints) {
+				return;
+			}
+			var LK = window.LivekitClient;
+			var lp = C2.room ? C2.room.localParticipant : null;
+			var sharing = !!(lp && LK && lp.getTrackPublication(LK.Track.Source.ScreenShare));
+			var bg = Bg.mode() !== 'none';
+			if (!t._mycOrig) {
+				var s0 = mt.getSettings ? mt.getSettings() : {};
+				t._mycOrig = { width: s0.width || 1280, height: s0.height || 720, frameRate: s0.frameRate || 30 };
+			}
+			var o = t._mycOrig;
+			var w = Math.min(o.width, bg ? (sharing ? 640 : 960) : (sharing ? 960 : o.width));
+			var fps = Math.min(o.frameRate, bg ? (sharing ? 15 : 24) : (sharing ? 20 : o.frameRate));
+			var want = { width: { ideal: w }, height: { ideal: Math.round(w * o.height / o.width) }, frameRate: { ideal: fps, max: fps } };
+			var k = w + 'x' + fps;
+			if (t._mycPerf === k) {
+				return;
+			}
+			t._mycPerf = k;
+			return mt.applyConstraints(want).catch(function () {});
+		};
 		var bgApply = function () {
 			bgBusy = bgBusy.catch(function () {}).then(function () {
 				var t = camTrack();
+				if (!t) {
+					return null;
+				}
+				return Promise.resolve(camPerf()).then(function () {
+					return t;
+				});
+			}).then(function (t) {
 				if (!t) {
 					return null;
 				}
@@ -3199,6 +3233,13 @@
 				rm.on(E.LocalTrackPublished, function (pub) {
 					if (pub && pub.source === LK.Track.Source.Camera && Bg.mode() !== 'none') {
 						bgApply().catch(function () {});
+					} else if (pub && (pub.source === LK.Track.Source.Camera || pub.source === LK.Track.Source.ScreenShare)) {
+						camPerf();
+					}
+				});
+				rm.on(E.LocalTrackUnpublished, function (pub) {
+					if (pub && pub.source === LK.Track.Source.ScreenShare) {
+						camPerf(); // 1.0.72: po skončení zdieľania kamera späť na bežnú kvalitu
 					}
 				});
 				[E.ParticipantConnected, E.ParticipantDisconnected, E.TrackSubscribed, E.TrackUnsubscribed, E.TrackMuted, E.TrackUnmuted, E.LocalTrackPublished, E.LocalTrackUnpublished, E.AudioPlaybackStatusChanged, E.ParticipantMetadataChanged].forEach(function (ev) {
