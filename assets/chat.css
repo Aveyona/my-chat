@@ -1683,4 +1683,8 @@ html.myc-noto-on .myc-emot, html.myc-noto-on .myc-emoquick button, html.myc-noto
 .myc-th-light .myc-bgpop, .myc-th-light .myc-bgbox { background: #fff; box-shadow: 0 12px 34px #0003; }
 .myc-th-light .myc-bgm, .myc-th-light .myc-bgtabs, .myc-th-light .myc-bgwide, .myc-th-light .myc-bgkc button.txt { background: #f4f4f5; }
 .myc-cpbg { display: flex; flex-direction: column; gap: 8px; } /* 1.0.70: pozadie v náhľade kamery */
+/* 1.0.71: náhľad kamery je mimo .myc-root – farby chatu pre tlačidlá pozadia (inak bez farieb, nevidno zvolený režim) */
+.myc-camprev { --myc-bg: #0a0a0b; --myc-bg2: #141416; --myc-line: #ffffff24; --myc-text: #ededed; --myc-dim: #a1a1aa; --myc-acc: #e3182b; --myc-glow: 0 0 14px #e3182b99, 0 0 2px #ff4d5e; --myc-link: #e6f21d; }
+.myc-camprev .myc-bgm { font-size: 13px; }
+.myc-camprev .myc-bgdlg { position: fixed; }
 .myc-cpbg .myc-bgnote { font-size: 12px; }
