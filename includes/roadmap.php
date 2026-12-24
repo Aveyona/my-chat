@@ -118,6 +118,7 @@ function myc_roadmap() {
 /** Denník zmien: verzia, dátum, zmena (najnovšie navrchu). */
 function myc_changelog() {
 	return array(
+		array( '1.0.73', '24. 12. 2026', 'Nastavenia obrazu kamery (okno Nastavenie kamery → karta Kamera, aj odkaz v náhľade a v ponuke 🖼): jas, kontrast, sýtosť, ostrosť, expozícia, vyváženie bielej a zaostrenie (automaticky alebo ručne), priblíženie – podľa toho, čo kamera ponúka. Pamätá sa pre každú kameru v prehliadači a použije sa pri každom zapnutí; tlačidlo Obnoviť pôvodné nastavenie.' ),
 		array( '1.0.72', '23. 12. 2026', 'Úsporná kamera: s pozadím (rozmazanie, obrázok, plátno) posiela kamera najviac 960 px a 24 snímok/s, pri zdieľaní obrazovky 640 px a 15 snímok/s (bez pozadia pri zdieľaní 960 px a 20 snímok/s). Spracovanie pozadia tak neberie výkon zdieľaniu – prenos obrazovky nesekal. Po skončení zdieľania sa kvalita vráti.' ),
 		array( '1.0.71', '23. 12. 2026', 'Náhľad kamery: tlačidlá pozadia majú farby chatu – je vidno zvolený režim (Plátno, Obrázok…), predtým boli bez farieb.' ),
 		array( '1.0.70', '22. 12. 2026', 'Pozadie kamery už v náhľade pred zapnutím kamery: voľba Žiadne / Rozmazať / Obrázok / Plátno, naposledy použité obrázky a Viac nastavení (okno s kartami). Plátno (chroma key) vidno v náhľade hneď, rozmazanie a obrázok po zapnutí kamery.' ),

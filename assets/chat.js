@@ -1894,6 +1894,10 @@
 					pvKey();
 					BgUi.mini(bgw, pv);
 				},
+				pick: function (id) {
+					sel.value = id;
+					start();
+				},
 			};
 			BgUi.setPreview(pv);
 			BgUi.mini(bgw, pv);
@@ -1910,6 +1914,7 @@
 				Dev.md.getUserMedia({ video: c ? { deviceId: { exact: c } } : true }).then(function (s) {
 					st = s;
 					vid.srcObject = s;
+					camAdj.apply(s.getVideoTracks()[0]);
 					pvKey();
 					return Dev.list();
 				}).then(function (ds) {
@@ -2542,6 +2547,102 @@
 				im.src = ur;
 			});
 		};
+		// 1.0.73: nastavenia obrazu kamery (jas, kontrast, sýtosť, ostrosť, expozícia, vyváženie bielej, zaostrenie, priblíženie)
+		// – priamo v kamere cez applyConstraints, len čo kamera ponúka; pamätá sa pre každú kameru v tomto prehliadači
+		var CAMK = [['brightness', 'Jas'], ['contrast', 'Kontrast'], ['saturation', 'Sýtosť'], ['sharpness', 'Ostrosť'], ['exposureCompensation', 'Expozícia'], ['exposureTime', 'Čas expozície'], ['colorTemperature', 'Teplota farieb'], ['focusDistance', 'Zaostrenie'], ['zoom', 'Priblíženie'], ['pan', 'Posun vodorovne'], ['tilt', 'Posun zvisle']];
+		var CAMA = [['whiteBalanceMode', 'Vyváženie bielej automaticky', 'colorTemperature'], ['exposureMode', 'Expozícia automaticky', 'exposureTime'], ['focusMode', 'Zaostrenie automaticky', 'focusDistance']];
+		var camAdj = {
+			id: function (tr) {
+				var st0 = tr && tr.getSettings ? tr.getSettings() : {};
+				return String(st0.deviceId || 'cam').slice(0, 64);
+			},
+			all: function () {
+				return jget('camAdj', {}) || {};
+			},
+			get: function (tr) {
+				return camAdj.all()[camAdj.id(tr)] || {};
+			},
+			save: function (tr, k, v) {
+				var a = camAdj.all(), id = camAdj.id(tr);
+				a[id] = a[id] || {};
+				if (v === null) {
+					delete a[id][k];
+				} else {
+					a[id][k] = v;
+				}
+				store.set('camAdj', JSON.stringify(a));
+			},
+			set: function (tr, o) {
+				if (!tr || !tr.applyConstraints) {
+					return Promise.resolve();
+				}
+				return tr.applyConstraints({ advanced: [o] }).catch(function () {});
+			},
+			apply: function (tr) { // uložené hodnoty na kameru (náhľad aj hovor)
+				if (!tr || !tr.getCapabilities) {
+					return Promise.resolve();
+				}
+				var caps = tr.getCapabilities(), v = camAdj.get(tr), o = {};
+				Object.keys(v).forEach(function (k) {
+					if (caps[k] !== undefined) {
+						o[k] = v[k];
+					}
+				});
+				CAMA.forEach(function (m) { // najprv režim (ručne), potom hodnota
+					if (o[m[0]] && caps[m[0]]) {
+						camAdj.set(tr, (function () {
+							var x = {};
+							x[m[0]] = o[m[0]];
+							return x;
+						})());
+					}
+				});
+				return Object.keys(o).length ? camAdj.set(tr, o) : Promise.resolve();
+			},
+			reset: function (tr) {
+				var a = camAdj.all();
+				delete a[camAdj.id(tr)];
+				store.set('camAdj', JSON.stringify(a));
+				var caps = tr && tr.getCapabilities ? tr.getCapabilities() : {}, o = {};
+				CAMA.forEach(function (m) {
+					if (caps[m[0]] && caps[m[0]].indexOf('continuous') >= 0) {
+						o[m[0]] = 'continuous';
+					}
+				});
+				CAMK.forEach(function (k) {
+					var c = caps[k[0]];
+					if (c && typeof c.min === 'number' && k[0] !== 'exposureTime' && k[0] !== 'colorTemperature' && k[0] !== 'focusDistance') {
+						o[k[0]] = k[0] === 'zoom' || k[0] === 'exposureCompensation' || k[0] === 'pan' || k[0] === 'tilt' ? (k[0] === 'zoom' ? c.min : Math.max(c.min, Math.min(c.max, 0))) : Math.round((c.min + c.max) / 2 / (c.step || 1)) * (c.step || 1);
+					}
+				});
+				return camAdj.set(tr, o);
+			},
+			html: function (tr) {
+				if (!tr || !tr.getCapabilities) {
+					return '<p class="myc-bgnote">Zapni kameru, aby sa dali nastaviť jas, kontrast a ďalšie.</p>';
+				}
+				var caps = tr.getCapabilities(), st0 = tr.getSettings(), h = '';
+				CAMA.forEach(function (m) {
+					var c = caps[m[0]];
+					if (c && c.indexOf('manual') >= 0 && (c.indexOf('continuous') >= 0 || c.indexOf('single-shot') >= 0)) {
+						h += '<label class="myc-bgrow">' + m[1] + '<input type="checkbox" data-camauto="' + m[0] + '"' + (st0[m[0]] !== 'manual' ? ' checked' : '') + '></label>';
+					}
+				});
+				CAMK.forEach(function (k) {
+					var c = caps[k[0]];
+					if (!c || typeof c.min !== 'number' || !(c.max > c.min)) {
+						return;
+					}
+					var dep = CAMA.filter(function (m) {
+						return m[2] === k[0];
+					})[0];
+					var off = dep && st0[dep[0]] && st0[dep[0]] !== 'manual';
+					var v = st0[k[0]] !== undefined ? st0[k[0]] : c.min;
+					h += '<label class="myc-bgsl"' + (off ? ' style="opacity:.45" title="Najprv vypni „automaticky“"' : '') + '>' + k[1] + '<input type="range" min="' + c.min + '" max="' + c.max + '" step="' + (c.step || 1) + '" value="' + v + '" data-camk="' + k[0] + '"' + (off ? ' disabled' : '') + '><i>' + (Math.round(v * 100) / 100) + '</i></label>';
+				});
+				return h ? '<span>Obraz kamery</span>' + h + '<button type="button" class="myc-bgwide" data-camreset="1">Obnoviť pôvodné nastavenie kamery</button>' : '<p class="myc-bgnote">Táto kamera v prehliadači nedovoľuje meniť jas ani iné nastavenia obrazu.</p>';
+			},
+		};
 		var BgUi = (function () {
 			var pop = null, dlg = null, tab = 'bg';
 			var MODES = [['none', 'Žiadne'], ['blur', 'Rozmazať'], ['img', 'Obrázok'], ['key', 'Plátno']];
@@ -2575,7 +2676,7 @@
 				}
 				var h = host();
 				pop = el('div', 'myc-bgpop');
-				pop.innerHTML = '<b>Pozadie kamery</b><div class="myc-bgms">' + modes(Bg.mode()) + '</div><span>Naposledy použité</span><div class="myc-bgts">' + thumbs(Bg.recent(), Bg.mode() === 'img' || Bg.mode() === 'key' ? Bg.img() : '') + '</div><button type="button" class="myc-bgmore" data-bgmore="1">Viac nastavení (plátno, vlastný obrázok, kamera)…</button>';
+				pop.innerHTML = '<b>Pozadie kamery</b><div class="myc-bgms">' + modes(Bg.mode()) + '</div><span>Naposledy použité</span><div class="myc-bgts">' + thumbs(Bg.recent(), Bg.mode() === 'img' || Bg.mode() === 'key' ? Bg.img() : '') + '</div><button type="button" class="myc-bgmore" data-bgmore="1">Viac nastavení (plátno, vlastný obrázok)…</button><button type="button" class="myc-bgmore" data-bgcamset="1">Nastavenia kamery (jas, kontrast…)</button>';
 				h.appendChild(pop);
 				var br = btn.getBoundingClientRect(), hr = h.getBoundingClientRect();
 				pop.style.top = Math.round(br.bottom - hr.top + 6) + 'px';
@@ -2598,8 +2699,9 @@
 					bgSet(m);
 				} else if (b.dataset.bgimg) {
 					bgSet(Bg.mode() === 'key' ? 'key' : 'img', b.dataset.bgimg);
-				} else if (b.dataset.bgmore) {
+				} else if (b.dataset.bgmore || b.dataset.bgcamset) {
 					close();
+					tab = b.dataset.bgcamset ? 'cam' : tab;
 					openDlg();
 				} else if (b.dataset.bgtab) {
 					tab = b.dataset.bgtab;
@@ -2621,6 +2723,11 @@
 					drawDlg();
 				} else if (b.dataset.bgclose) {
 					closeDlg();
+				} else if (b.dataset.camreset) {
+					camAdj.reset(camVid()).then(function () {
+						setTimeout(drawDlg, 150);
+						toast('Kamera má pôvodné nastavenie.');
+					});
 				}
 			};
 			var pv = null; // 1.0.70: náhľad pred zapnutím kamery
@@ -2704,7 +2811,7 @@
 						slider('sim', 'Citlivosť', k.sim) + slider('soft', 'Mäkký okraj', k.soft) + slider('spill', 'Bez odleskov', k.spill) + slider('bri', 'Jas pozadia', k.bri) +
 						'<button type="button" class="myc-bgwide" data-bgauto="1">Nastaviť farbu automaticky podľa obrazu</button>' + (m !== 'key' ? '<button type="button" class="myc-bgwide red" data-bgmode="key">Zapnúť plátno</button>' : '');
 				} else {
-					body = '<label class="myc-bgrow">Kamera<select data-bgcam="1"><option>…</option></select></label><label class="myc-bgrow">Zrkadliť môj náhľad<input type="checkbox" data-bgmir="1"' + (store.get('camMirror') === '0' ? '' : ' checked') + '></label><label class="myc-bgrow">Sila rozmazania<select data-bgbr="1"><option value="strong">Silné</option><option value="soft"' + (store.get('callBlurR') === 'soft' ? ' selected' : '') + '>Jemné</option></select></label>';
+					body = '<label class="myc-bgrow">Kamera<select data-bgcam="1"><option>…</option></select></label><label class="myc-bgrow">Zrkadliť môj náhľad<input type="checkbox" data-bgmir="1"' + (store.get('camMirror') === '0' ? '' : ' checked') + '></label><label class="myc-bgrow">Sila rozmazania<select data-bgbr="1"><option value="strong">Silné</option><option value="soft"' + (store.get('callBlurR') === 'soft' ? ' selected' : '') + '>Jemné</option></select></label>' + camAdj.html(camVid());
 				}
 				dlg.querySelector('.myc-bgtabs').innerHTML = tabs;
 				dlg.querySelector('.myc-bgbody').innerHTML = body;
@@ -2787,6 +2894,15 @@
 					onClick(e);
 				});
 				dlg.addEventListener('input', function (e) {
+					var ck = e.target.dataset.camk;
+					if (ck) { // 1.0.73: obraz kamery
+						var tr = camVid(), o2 = {};
+						o2[ck] = +e.target.value;
+						camAdj.set(tr, o2);
+						camAdj.save(tr, ck, +e.target.value);
+						e.target.nextElementSibling.textContent = Math.round(e.target.value * 100) / 100;
+						return;
+					}
 					var k = e.target.dataset.bgk;
 					if (k) {
 						var o = {};
@@ -2796,9 +2912,29 @@
 					}
 				});
 				dlg.addEventListener('change', function (e) {
+					var am = e.target.dataset.camauto;
+					if (am) { // 1.0.73: automaticky / ručne
+						var tr = camVid(), o3 = {};
+						var caps = tr && tr.getCapabilities ? tr.getCapabilities()[am] || [] : [];
+						o3[am] = e.target.checked ? (caps.indexOf('continuous') >= 0 ? 'continuous' : 'single-shot') : 'manual';
+						camAdj.save(tr, am, e.target.checked ? null : 'manual');
+						camAdj.set(tr, o3).then(function () {
+							setTimeout(drawDlg, 150);
+						});
+						return;
+					}
+					if (e.target.dataset.bgcam && pv && pv.pick) {
+						pv.pick(e.target.value); // náhľad pred zapnutím: iná kamera
+						return;
+					}
 					if (e.target.dataset.bgcam && C2.room) {
 						C2.room.switchActiveDevice('videoinput', e.target.value).then(function () {
-							setTimeout(bgApply, 300);
+							setTimeout(function () {
+								bgApply();
+								var t3 = camTrack();
+								camAdj.apply(t3 && t3.mediaStreamTrack);
+								drawDlg();
+							}, 300);
 						}).catch(function (er) {
 							toast('Kameru sa nepodarilo prepnúť: ' + (er.message || er));
 						});
@@ -2845,7 +2981,7 @@
 				var m = Bg.mode();
 				box.innerHTML = '<div class="myc-bgms">' + modes(m) + '</div><div class="myc-bgts">' + thumbs(Bg.recent(), m === 'img' || m === 'key' ? Bg.img() : '') + '</div>' +
 					(m === 'blur' || m === 'img' ? '<small class="myc-bgnote">' + (m === 'blur' ? 'Rozmazanie' : 'Obrázok') + ' uvidíš hneď po zapnutí kamery.</small>' : '') +
-					'<button type="button" class="myc-bgmore" data-bgmore="1">Viac nastavení (plátno, vlastný obrázok)…</button>';
+					'<div class="myc-bglinks"><button type="button" class="myc-bgmore" data-bgmore="1">Viac nastavení (plátno, vlastný obrázok)…</button><button type="button" class="myc-bgmore" data-bgcamset="1">Nastavenia kamery (jas, kontrast…)</button></div>';
 				if (!box.dataset.on) {
 					box.dataset.on = '1';
 					box.addEventListener('click', function (e) {
@@ -2867,6 +3003,9 @@
 							}
 							Chroma.cfg();
 						} else if (b.dataset.bgmore) {
+							return openDlg();
+						} else if (b.dataset.bgcamset) {
+							tab = 'cam';
 							return openDlg();
 						}
 						p.refresh();
@@ -3235,6 +3374,11 @@
 						bgApply().catch(function () {});
 					} else if (pub && (pub.source === LK.Track.Source.Camera || pub.source === LK.Track.Source.ScreenShare)) {
 						camPerf();
+					}
+					if (pub && pub.source === LK.Track.Source.Camera && pub.track) {
+						setTimeout(function () {
+							camAdj.apply(pub.track.mediaStreamTrack); // 1.0.73: uložený jas, kontrast…
+						}, 600);
 					}
 				});
 				rm.on(E.LocalTrackUnpublished, function (pub) {

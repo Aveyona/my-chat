@@ -1688,3 +1688,4 @@ html.myc-noto-on .myc-emot, html.myc-noto-on .myc-emoquick button, html.myc-noto
 .myc-camprev .myc-bgm { font-size: 13px; }
 .myc-camprev .myc-bgdlg { position: fixed; }
 .myc-cpbg .myc-bgnote { font-size: 12px; }
+.myc-bglinks { display: flex; flex-direction: column; gap: 2px; } /* 1.0.73 */
