@@ -1689,3 +1689,8 @@ html.myc-noto-on .myc-emot, html.myc-noto-on .myc-emoquick button, html.myc-noto
 .myc-camprev .myc-bgdlg { position: fixed; }
 .myc-cpbg .myc-bgnote { font-size: 12px; }
 .myc-bglinks { display: flex; flex-direction: column; gap: 2px; } /* 1.0.73 */
+/* 1.0.74: okno nastavenia kamery v náhľade (mimo .myc-root) – písmo chatu; stav plátna */
+.myc-bgdlg { font: 14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--myc-text, #ededed); }
+.myc-bgdlg *, .myc-bgdlg *::before, .myc-bgdlg *::after { box-sizing: border-box; }
+.myc-bgok { margin: 0; padding: 8px 10px; border-radius: 10px; background: #16a34a22; border: 1px solid #16a34a66; color: #86efac; font-size: 13px; }
+.myc-th-light .myc-bgok { color: #166534; }

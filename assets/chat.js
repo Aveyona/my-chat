@@ -1867,20 +1867,58 @@
 					st = null;
 				}
 			};
-			var pvKey = function () { // plátno vidno hneď v náhľade; rozmazanie a obrázok sa zapnú s kamerou
+			// 1.0.74: náhľad ukazuje presne to, čo uvidia ostatní – plátno (Chroma), rozmazanie aj obrázok (MediaPipe)
+			var pvLt = null, pvOut = null, pvSeq = 0;
+			var pvOff = function () {
+				var l = pvLt;
+				pvLt = null;
+				pvOut = null;
+				Chroma.destroy();
+				return l && l.getProcessor && l.getProcessor() ? l.stopProcessor().catch(function () {}) : Promise.resolve();
+			};
+			var pvKey = function () {
 				var raw = st && st.getVideoTracks()[0];
-				if (raw && Bg.mode() === 'key' && Chroma.ok()) {
-					Chroma.init({ track: raw, kind: 'video' }).then(function () {
-						if (st && Chroma.processedTrack) {
-							vid.srcObject = new MediaStream([Chroma.processedTrack]);
-						}
-					}).catch(function () {});
-				} else {
-					Chroma.destroy();
-					if (st) {
-						vid.srcObject = st;
+				var m = Bg.mode(), my = ++pvSeq;
+				var show = function (tr) {
+					if (my !== pvSeq) {
+						return;
 					}
-				}
+					pvOut = tr;
+					vid.srcObject = tr ? new MediaStream([tr]) : st;
+					BgUi.sync();
+				};
+				pvOff().then(function () {
+					if (!raw || my !== pvSeq) {
+						return;
+					}
+					if (m === 'key' && Chroma.ok()) {
+						return Chroma.init({ track: raw, kind: 'video' }).then(function () {
+							show(Chroma.processedTrack);
+						});
+					}
+					var LK = window.LivekitClient;
+					if ((m === 'blur' || m === 'img') && LK && LK.LocalVideoTrack) {
+						return blurLoad().then(function (B) {
+							if (!B.supported() || my !== pvSeq) {
+								return show(null);
+							}
+							var base = String(C.blur).replace(/\/$/, '');
+							blurProc = blurProc || B.BackgroundProcessor({ mode: 'background-blur', blurRadius: 14, assetPaths: { tasksVisionFileSet: base, modelAssetPath: base + '/selfie_segmenter.tflite' } });
+							var opt = m === 'img' ? { mode: 'virtual-background', imagePath: Bg.url() } : { mode: 'background-blur', blurRadius: store.get('callBlurR') === 'soft' ? 7 : 14 };
+							pvLt = new LK.LocalVideoTrack(raw, undefined, true);
+							return blurProc.switchTo(opt).catch(function () {}).then(function () {
+								return pvLt.setProcessor(blurProc);
+							}).then(function () {
+								return blurProc.switchTo(opt);
+							}).then(function () {
+								show(blurProc.processedTrack || null);
+							});
+						});
+					}
+					show(null);
+				}).catch(function () {
+					show(null);
+				});
 			};
 			var pv = {
 				host: ov,
@@ -1888,10 +1926,14 @@
 					return st ? st.getVideoTracks()[0] : null;
 				},
 				out: function () {
-					return Bg.mode() === 'key' && Chroma.processedTrack ? Chroma.processedTrack : (st ? st.getVideoTracks()[0] : null);
+					return pvOut || (st ? st.getVideoTracks()[0] : null);
 				},
 				refresh: function () {
-					pvKey();
+					var sig = Bg.mode() + '|' + (Bg.mode() === 'img' || Bg.mode() === 'blur' ? Bg.img() + store.get('callBlurR') : '');
+					if (sig !== pv.sig) { // znova spracovať len pri zmene režimu alebo obrázka (plátno sa ladí priamo)
+						pv.sig = sig;
+						pvKey();
+					}
 					BgUi.mini(bgw, pv);
 				},
 				pick: function (id) {
@@ -1902,9 +1944,10 @@
 			BgUi.setPreview(pv);
 			BgUi.mini(bgw, pv);
 			var close = function () {
+				pvSeq++;
 				BgUi.setPreview(null);
 				BgUi.closeDlg();
-				Chroma.destroy();
+				pvOff();
 				stop();
 				ov.remove();
 			};
@@ -2708,6 +2751,7 @@
 					drawDlg();
 				} else if (b.dataset.bgkc) {
 					Bg.setKey({ c: b.dataset.bgkc });
+					keyOn();
 					drawDlg();
 				} else if (b.dataset.bgauto) {
 					autoKey();
@@ -2758,6 +2802,11 @@
 					}
 				}
 			};
+			var keyOn = function () { // 1.0.74: ladenie plátna ho rovno zapne
+				if (Bg.mode() !== 'key') {
+					bgSet('key');
+				}
+			};
 			var autoKey = function () {
 				var v = dlg && dlg.querySelector('video.raw');
 				if (!v || !v.videoWidth) {
@@ -2784,6 +2833,7 @@
 					return ('0' + Math.round(c / n).toString(16)).slice(-2);
 				};
 				Bg.setKey({ c: '#' + hx(r) + hx(g) + hx(bl) });
+				keyOn();
 				drawDlg();
 				toast('Farba plátna nastavená podľa okrajov obrazu.');
 			};
@@ -2806,10 +2856,10 @@
 						return '<span class="myc-bgu">' + thumbs([u.id], Bg.img()) + '<button type="button" class="myc-bgx" data-bgdel="' + bgEsc(u.id) + '" title="Odstrániť" aria-label="Odstrániť obrázok">✕</button></span>';
 					}).join('') + '<button type="button" class="myc-bgt add" data-bgup="1">+ Nahrať</button></div><input type="file" accept="image/*" hidden>';
 				} else if (tab === 'key') {
-					body = '<p class="myc-bgnote">Plátno (chroma key) potrebuje zelenú alebo modrú stenu či látku za tebou a rovnomerné svetlo. Farba plátna sa nahradí zvoleným obrázkom.</p>' +
+					body = (m === 'key' ? '<p class="myc-bgok">✓ Plátno je zapnuté – vpravo vidíš, ako ťa uvidia ostatní.</p>' : '<button type="button" class="myc-bgwide red" data-bgmode="key">Zapnúť plátno (chroma key)</button>') + '<p class="myc-bgnote">Plátno (chroma key) potrebuje zelenú alebo modrú stenu či látku za tebou a rovnomerné svetlo. Farba plátna sa nahradí zvoleným obrázkom.</p>' +
 						'<div class="myc-bgkc"><span>Farba plátna</span><button type="button" data-bgkc="#16a34a" style="background:#16a34a" class="' + (k.c === '#16a34a' ? 'on' : '') + '" aria-label="Zelená"></button><button type="button" data-bgkc="#1d4ed8" style="background:#1d4ed8" class="' + (k.c === '#1d4ed8' ? 'on' : '') + '" aria-label="Modrá"></button><i style="background:' + bgEsc(k.c) + '" title="Zvolená farba"></i><button type="button" data-bgpick="1" class="txt">Kliknúť do obrazu</button></div>' +
 						slider('sim', 'Citlivosť', k.sim) + slider('soft', 'Mäkký okraj', k.soft) + slider('spill', 'Bez odleskov', k.spill) + slider('bri', 'Jas pozadia', k.bri) +
-						'<button type="button" class="myc-bgwide" data-bgauto="1">Nastaviť farbu automaticky podľa obrazu</button>' + (m !== 'key' ? '<button type="button" class="myc-bgwide red" data-bgmode="key">Zapnúť plátno</button>' : '');
+						'<button type="button" class="myc-bgwide" data-bgauto="1">Nastaviť farbu automaticky podľa obrazu</button>';
 				} else {
 					body = '<label class="myc-bgrow">Kamera<select data-bgcam="1"><option>…</option></select></label><label class="myc-bgrow">Zrkadliť môj náhľad<input type="checkbox" data-bgmir="1"' + (store.get('camMirror') === '0' ? '' : ' checked') + '></label><label class="myc-bgrow">Sila rozmazania<select data-bgbr="1"><option value="strong">Silné</option><option value="soft"' + (store.get('callBlurR') === 'soft' ? ' selected' : '') + '>Jemné</option></select></label>' + camAdj.html(camVid());
 				}
@@ -2888,6 +2938,7 @@
 							return ('0' + c.toString(16)).slice(-2);
 						}).join('') });
 						dlg.classList.remove('picking');
+						keyOn();
 						drawDlg();
 						return;
 					}
@@ -2908,6 +2959,7 @@
 						var o = {};
 						o[k] = +e.target.value;
 						Bg.setKey(o);
+						keyOn();
 						e.target.nextElementSibling.textContent = e.target.value;
 					}
 				});
@@ -2980,7 +3032,7 @@
 			var mini = function (box, p) {
 				var m = Bg.mode();
 				box.innerHTML = '<div class="myc-bgms">' + modes(m) + '</div><div class="myc-bgts">' + thumbs(Bg.recent(), m === 'img' || m === 'key' ? Bg.img() : '') + '</div>' +
-					(m === 'blur' || m === 'img' ? '<small class="myc-bgnote">' + (m === 'blur' ? 'Rozmazanie' : 'Obrázok') + ' uvidíš hneď po zapnutí kamery.</small>' : '') +
+
 					'<div class="myc-bglinks"><button type="button" class="myc-bgmore" data-bgmore="1">Viac nastavení (plátno, vlastný obrázok)…</button><button type="button" class="myc-bgmore" data-bgcamset="1">Nastavenia kamery (jas, kontrast…)</button></div>';
 				if (!box.dataset.on) {
 					box.dataset.on = '1';
