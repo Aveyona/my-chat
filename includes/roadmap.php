@@ -118,6 +118,7 @@ function myc_roadmap() {
 /** Denník zmien: verzia, dátum, zmena (najnovšie navrchu). */
 function myc_changelog() {
 	return array(
+		array( '1.0.75', '25. 12. 2026', 'Nová skupina Vlaky s miestnosťami Vlaky a Nahlásenie poruchy. Do oboch sa dá písať aj priamo z hry My Trains.' ),
 		array( '1.0.74', '24. 12. 2026', 'Nastavenie kamery: „Tak ťa uvidia ostatní“ ukazuje skutočný výsledok aj pred zapnutím kamery – plátno, rozmazanie aj obrázok (predtým len plátno). Ladenie plátna (farba, posuvníky, kliknutie do obrazu) plátno rovno zapne; na karte Chroma key je jasne vidno, či je zapnuté. Okno má písmo chatu.' ),
 		array( '1.0.73', '24. 12. 2026', 'Nastavenia obrazu kamery (okno Nastavenie kamery → karta Kamera, aj odkaz v náhľade a v ponuke 🖼): jas, kontrast, sýtosť, ostrosť, expozícia, vyváženie bielej a zaostrenie (automaticky alebo ručne), priblíženie – podľa toho, čo kamera ponúka. Pamätá sa pre každú kameru v prehliadači a použije sa pri každom zapnutí; tlačidlo Obnoviť pôvodné nastavenie.' ),
 		array( '1.0.72', '23. 12. 2026', 'Úsporná kamera: s pozadím (rozmazanie, obrázok, plátno) posiela kamera najviac 960 px a 24 snímok/s, pri zdieľaní obrazovky 640 px a 15 snímok/s (bez pozadia pri zdieľaní 960 px a 20 snímok/s). Spracovanie pozadia tak neberie výkon zdieľaniu – prenos obrazovky nesekal. Po skončení zdieľania sa kvalita vráti.' ),

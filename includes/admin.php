@@ -86,7 +86,7 @@ function myc_admin_page() {
 						<td><input type="number" name="new[sort]" value="200" style="width:60px"></td>
 						<td><input type="text" name="new[name]" placeholder="Nová miestnosť" style="width:100%"></td>
 						<td><input type="text" name="new[descr]" placeholder="Krátky popis" style="width:100%"></td>
-						<td><select name="new[grp]"><option value="general">Všeobecné</option><option value="news">Správy</option><option value="snooker">Snooker</option></select></td>
+						<td><select name="new[grp]"><option value="general">Všeobecné</option><option value="news">Správy</option><option value="snooker">Snooker</option><option value="trains">Vlaky</option></select></td>
 						<td colspan="2"></td>
 					</tr>
 				</tbody>

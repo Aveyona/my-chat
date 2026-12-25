@@ -14,6 +14,7 @@ function myc_room_groups() {
 		'club'       => 'Hedlajner klub',
 		'society'    => 'Spoločnosť',
 		'snooker'    => 'Snooker',
+		'trains'     => 'Vlaky',
 		'secure'     => 'Tajný kanál',
 	);
 }
@@ -305,4 +306,20 @@ add_action( 'init', function () {
 	if ( function_exists( 'myc_bump' ) ) {
 		myc_bump();
 	}
+}, 42 );
+
+/* 1.0.75 (Robo 25. 12. 2026): skupina Vlaky – miestnosti Vlaky a Nahlásenie poruchy, píše sa do nich aj z hry My Trains. */
+add_action( 'init', function () {
+	if ( get_option( 'myc_trains_v1' ) || ! myc_ui_full() ) {
+		return;
+	}
+	global $wpdb;
+	$T = myc_t( 'rooms' );
+	if ( ! $wpdb->get_var( "SHOW TABLES LIKE '$T'" ) ) { // phpcs:ignore
+		return;
+	}
+	update_option( 'myc_trains_v1', 1, false );
+	$sort = (int) $wpdb->get_var( "SELECT MAX(sort) FROM $T WHERE kind = 'room' AND grp = 'snooker'" ); // phpcs:ignore
+	myc_api_room_ensure( 'vlaky', array( 'name' => 'Vlaky', 'descr' => 'Železnica, rušne a hra My Trains', 'grp' => 'trains', 'sort' => $sort + 1, 'icon' => '🚂' ) );
+	myc_api_room_ensure( 'vlaky-porucha', array( 'name' => 'Nahlásenie poruchy', 'descr' => 'Poruchy vlakov a chyby v hre My Trains, píše sa aj priamo z vlaku', 'grp' => 'trains', 'sort' => $sort + 2, 'icon' => '🛠️' ) );
 }, 42 );

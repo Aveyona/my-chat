@@ -289,9 +289,9 @@
 			});
 		}
 	};
-	var GRP = { fav: '⭐ Moje miestnosti', alerts: 'Upozornenia', general: 'Všeobecné', news: 'Správy', club: 'Hedlajner klub', society: 'Spoločnosť', snooker: 'Snooker', secure: 'Tajný kanál', channel: 'Kanály', req: 'Žiadosti o správu', dm: 'Súkromné', spam: 'Spam' };
-	var GORDER = ['fav', 'channel', 'req', 'dm', 'alerts', 'general', 'club', 'society', 'news', 'snooker', 'secure', 'spam']; // 0.71.1: Spoločnosť nad Správami
-	var ICON = { klubovna: '🛋️', 'nasa-hlavna': '🚒', kaviaren: '☕', klub: '💬', live: '🔴', 'vtip-dna': '😂', 'tema-dna': '🗞️', bazar: '🛒', drive: '🚗', haluze: '🤪', domace: '🇸🇰', svet: '🌍', vojna: '⚔️', ekonomika: '💶', sport: '⚽', tech: '💻', hlavna: '💬', hedlajner: '📰', oddych: '🎵', pomoc: '💡', snooker: '🎱', super: '🤝', liga: '🏆', trening: '🎯', divaci: '👀', profi: '⭐', upozornenia: '⚠️', politika: '🏛️', drahota: '🧾', konspiracie: '👁️', hoaxy: '🔎', podvody: '🚨', zahady: '🛸', spiritualita: '🔮', ai: '🤖', skolstvo: '🎓', investovanie: '📈', zdravotnictvo: '🏥', byvanie: '🏠', hudba: '🎸', doprava: '🚆', priroda: '🌱', kultura: '🎭', region: '📍', tajna: '🔐', pocul: '👂', spoved: '🕯️', praca: '💼', oznam: '📣', zdravie: '🩺', vztahy: '💔', peniaze: '💸', sukromie: '🛡️' };
+	var GRP = { fav: '⭐ Moje miestnosti', alerts: 'Upozornenia', general: 'Všeobecné', news: 'Správy', club: 'Hedlajner klub', society: 'Spoločnosť', snooker: 'Snooker', trains: 'Vlaky', secure: 'Tajný kanál', channel: 'Kanály', req: 'Žiadosti o správu', dm: 'Súkromné', spam: 'Spam' };
+	var GORDER = ['fav', 'channel', 'req', 'dm', 'alerts', 'general', 'club', 'society', 'news', 'snooker', 'trains', 'secure', 'spam']; // 0.71.1: Spoločnosť nad Správami
+	var ICON = { klubovna: '🛋️', 'nasa-hlavna': '🚒', kaviaren: '☕', klub: '💬', live: '🔴', 'vtip-dna': '😂', 'tema-dna': '🗞️', bazar: '🛒', drive: '🚗', haluze: '🤪', domace: '🇸🇰', svet: '🌍', vojna: '⚔️', ekonomika: '💶', sport: '⚽', tech: '💻', hlavna: '💬', hedlajner: '📰', oddych: '🎵', pomoc: '💡', snooker: '🎱', vlaky: '🚂', 'vlaky-porucha': '🛠️', super: '🤝', liga: '🏆', trening: '🎯', divaci: '👀', profi: '⭐', upozornenia: '⚠️', politika: '🏛️', drahota: '🧾', konspiracie: '👁️', hoaxy: '🔎', podvody: '🚨', zahady: '🛸', spiritualita: '🔮', ai: '🤖', skolstvo: '🎓', investovanie: '📈', zdravotnictvo: '🏥', byvanie: '🏠', hudba: '🎸', doprava: '🚆', priroda: '🌱', kultura: '🎭', region: '📍', tajna: '🔐', pocul: '👂', spoved: '🕯️', praca: '💼', oznam: '📣', zdravie: '🩺', vztahy: '💔', peniaze: '💸', sukromie: '🛡️' };
 
 	// 0.88.1 (bezpečnosť): tretí parameter je vždy TEXT (textContent) – mená, názvy a texty správ sa nikdy nevložia ako HTML.
 	// Vlastné značky (ikony SVG) len cez elH.
@@ -5496,7 +5496,7 @@
 		return null;
 	};
 	var slugIcon = function (r) {
-		return ICON[r.slug] || (r.grp === 'snooker' ? '🎱' : '💬');
+		return ICON[r.slug] || (r.grp === 'snooker' ? '🎱' : r.grp === 'trains' ? '🚂' : '💬');
 	};
 
 	var renderBadge = function () {
@@ -11371,9 +11371,9 @@
 					box.appendChild(el('p', 'myc-onbl', 'Vyber miestnosti, ktoré chceš mať navrchu zoznamu, a záujmy do svojho profilu.'));
 					var favs = (P.favs || []).map(Number);
 					var rooms = S.rooms.filter(function (r) {
-						return r.kind === 'room' && !r.e2ee && ['general', 'club', 'society', 'news', 'snooker'].indexOf(r.grp) >= 0;
+						return r.kind === 'room' && !r.e2ee && ['general', 'club', 'society', 'news', 'snooker', 'trains'].indexOf(r.grp) >= 0;
 					});
-					['club', 'society', 'news', 'general', 'snooker'].forEach(function (g) {
+					['club', 'society', 'news', 'general', 'snooker', 'trains'].forEach(function (g) {
 						var list = rooms.filter(function (r) {
 							return r.grp === g;
 						});
