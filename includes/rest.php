@@ -206,7 +206,7 @@ function myc_msg_out( $r, $me, $gid = '' ) {
 		'bot'    => ! $guest && (bool) apply_filters( 'myc_is_bot', false, (int) $r['user_id'] ), // asistent (napr. Hedlajner)
 		'reply'  => myc_reply_out( (int) ( $r['reply_to'] ?? 0 ) ), // na ktorú správu odpovedá (citát)
 		'poll'   => $plain && function_exists( 'myc_poll_out' ) ? myc_poll_out( (int) $r['id'], $txt, $me ) : null, // anketa
-		'wl'     => $plain && ( 0 === strpos( $txt, '👋 Nový v chate: ' ) || 0 === strpos( $txt, '🎱 Hráč My Snooker prišiel do chatu: ' ) || 0 === strpos( $txt, '🎱 Nový hráč My Snooker: ' ) ) && function_exists( 'myc_welcome_map' ) ? (int) ( myc_welcome_map()[ (int) $r['id'] ] ?? 0 ) : 0, // privítanie nováčika (0.86.0)
+		'wl'     => $plain && ( 0 === strpos( $txt, '👋 Nový v chate: ' ) || 0 === strpos( $txt, '🎱 Hráč My Snooker prišiel do chatu: ' ) || 0 === strpos( $txt, '🎱 Nový hráč My Snooker: ' ) || 0 === strpos( $txt, '🚂 Nový rušňovodič My Trains: ' ) ) && function_exists( 'myc_welcome_map' ) ? (int) ( myc_welcome_map()[ (int) $r['id'] ] ?? 0 ) : 0, // privítanie nováčika (0.86.0)
 		'ev'     => $plain && function_exists( 'myc_event_out' ) ? myc_event_out( (int) $r['id'], $txt, $me ) : null, // udalosť (0.82.0)
 		'th'     => (int) ( $r['th_n'] ?? 0 ), // vlákno: počet odpovedí
 		'tht'    => (int) ( $r['th_t'] ?? 0 ), // čas poslednej odpovede vo vlákne

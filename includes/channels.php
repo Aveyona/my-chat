@@ -866,6 +866,10 @@ function myc_user_badges( $id ) {
 	if ( function_exists( 'myc_is_snooker_player' ) && myc_is_snooker_player( $id ) ) {
 		$b[] = array( '🎱', 'Hráč My Snooker', ( function_exists( 'my_users_reg_site' ) && 'snooker' === my_users_reg_site( $id ) ? 'Účet si založil v hre My Snooker.' : 'Hrá snooker v hre My Snooker.' ) );
 	}
+	$trn = function_exists( 'mytn_rusnovodic' ) ? mytn_rusnovodic( $id ) : null; // 1.0.76
+	if ( $trn ) {
+		$b[] = array( '🚂', $trn['hodnost'], 'Jazdí v hre My Trains, úroveň ' . $trn['uroven'] . ( $trn['km'] ? ', najazdených ' . number_format_i18n( $trn['km'] ) . ' km.' : '.' ) );
+	}
 	$u = get_userdata( $id );
 	$y = $u ? (int) floor( ( time() - strtotime( $u->user_registered . ' UTC' ) ) / YEAR_IN_SECONDS ) : 0;
 	if ( $y >= 1 ) {

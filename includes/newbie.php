@@ -13,6 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 const MYC_WELCOME_PREFIX = '👋 Nový v chate: ';
 const MYC_WELCOME_PREFIX_SNK = '🎱 Nový hráč My Snooker: '; // 1.0.16 (predtým „Hráč My Snooker prišiel do chatu“ – prišiel do hry, nie do chatu)
+const MYC_WELCOME_PREFIX_TRN = '🚂 Nový rušňovodič My Trains: '; // 1.0.76: účet založený v hre My Trains
 const MYC_WELCOME_PREFIX_SNK_OLD = '🎱 Hráč My Snooker prišiel do chatu: ';
 
 /**
@@ -89,8 +90,10 @@ function myc_newbie_hello( $me ) {
 		return;
 	}
 	$name = myc_name( $me );
+	$src  = function_exists( 'my_users_reg_site' ) ? my_users_reg_site( $me ) : '';
+	$trn  = 'trains' === $src;
 	$snk  = 'snooker' === ( function_exists( 'my_users_reg_site' ) ? my_users_reg_site( $me ) : '' ) || myc_is_snooker_player( $me );
-	$text = ( $snk ? MYC_WELCOME_PREFIX_SNK : MYC_WELCOME_PREFIX ) . $name; // 1.0.19: bez „– privítajte ho!“ · 1.0.18: bez 🌱 · 1.0.5: hráč My Snooker má vlastný text
+	$text = ( $trn ? MYC_WELCOME_PREFIX_TRN : ( $snk ? MYC_WELCOME_PREFIX_SNK : MYC_WELCOME_PREFIX ) ) . $name; // 1.0.19: bez „– privítajte ho!“ · 1.0.18: bez 🌱 · 1.0.5: hráč My Snooker má vlastný text
 	$wpdb->insert( myc_t( 'messages' ), array( 'room_id' => $rid, 'user_id' => $by, 'guest' => '', 'nick' => '', 'body' => myc_encrypt( $text ), 'created' => time(), 'e2e' => 0, 'exp' => 0, 'reply_to' => 0 ) );
 	$id = (int) $wpdb->insert_id;
 	if ( ! $id ) {
