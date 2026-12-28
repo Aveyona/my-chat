@@ -5519,22 +5519,9 @@
 		}
 	};
 	var renderOnline = function () {
-		if (S.pres) {
-			// presný stav z live servera: jedinečné osoby, miestnosť podľa webu
-			var seen = {};
-			var list = [];
-			Object.keys(S.pres).forEach(function (k) {
-				var p = S.pres[k];
-				if (!seen[p.id]) {
-					seen[p.id] = 1;
-					var w = (S.onlineWeb || []).filter(function (o) {
-						return o.id === p.id;
-					})[0];
-					list.push({ id: p.id, name: p.name || (w && w.name) || 'Používateľ', room: w ? w.room : 0, av: (w && w.av) || p.av || '' }); // 1.0.67: aj fotka
-				}
-			});
-			S.online = list;
-		}
+		// 1.0.77: zoznam online je z webu (všetci, čo majú chat otvorený – aj bez živého spojenia, neviditeľní skrytí);
+		// živé spojenie (presence) ho len rýchlo obnoví, keď niekto príde alebo odíde
+		S.online = (S.onlineWeb || []).slice();
 		var gon = S.gon || [];
 		var n = S.online.length + gon.length;
 		onlineEl.textContent = n ? n + ' online' : '';
@@ -16996,14 +16983,16 @@
 				}
 				var pu = m.push;
 				if (pu && pu.channel === 'chatp:all') {
-					if (pu.join) {
-						presAdd(pu.join.info);
-						renderOnline();
-					} else if (pu.leave) {
-						if (S.pres && pu.leave.info) {
+					if (pu.join || pu.leave) {
+						if (pu.join) {
+							presAdd(pu.join.info);
+						} else if (S.pres && pu.leave.info) {
 							delete S.pres[pu.leave.info.client];
 						}
-						renderOnline();
+						clearTimeout(wsKick); // 1.0.77: zoznam online z webu hneď obnoviť
+						wsKick = setTimeout(function () {
+							poll(true);
+						}, 1200);
 					} else if (pu.pub && pu.pub.data && pu.pub.data.t === 'typing' && pu.pub.info) {
 						var who = pu.pub.info;
 						if (S.me && String(S.me.id) !== String(who.user)) {
