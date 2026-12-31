@@ -1,6 +1,6 @@
 <?php
 /**
- * Zrušenie účtu (1.0.78): z chatu zmizne všetko, čo človek napísal alebo označil.
+ * Zrušenie účtu (1.0.79): z chatu zmizne všetko, čo človek napísal alebo označil.
  * Text správ sa zmaže hneď jedným príkazom, ostane „Správa bola vymazaná“, aby odpovede ostatných nestratili miesto. Prílohy, ankety a pripnutia idú po dávkach.
  * Správy iných ľudí sa nemenia. Kanál zmazaného zakladateľa prevezme najstarší moderátor, inak najstarší člen; prázdny sa vypne.
  */
