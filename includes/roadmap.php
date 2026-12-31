@@ -118,6 +118,7 @@ function myc_roadmap() {
 /** Denník zmien: verzia, dátum, zmena (najnovšie navrchu). */
 function myc_changelog() {
 	return array(
+		array( '1.0.78', '31. 12. 2026', 'Viac zdieľaných obrazoviek naraz: keď zdieľajú dvaja alebo viacerí, ich obrazovky sú vedľa seba rovnako veľké a na prvých miestach (predtým bolo veľké len prvé zdieľanie a ďalšie malá dlaždica). Kliknutím na jednu ju stále zväčšíš.' ),
 		array( '1.0.77', '28. 12. 2026', 'Kto je online: zoznam berie z webu všetkých, čo majú chat otvorený (predtým len tých so živým spojením – chýbali napr. ľudia v hovore); neviditeľní ostávajú skrytí. Keď niekto príde alebo odíde, zoznam sa do 1–2 s obnoví.' ),
 		array( '1.0.76', '27. 12. 2026', 'Rušňovodiči z hry My Trains majú v profile odznak s hodnosťou a pri prvom otvorení chatu vlastné privítanie.' ),
 		array( '1.0.75', '25. 12. 2026', 'Nová skupina Vlaky s miestnosťami Vlaky a Nahlásenie poruchy. Do oboch sa dá písať aj priamo z hry My Trains.' ),

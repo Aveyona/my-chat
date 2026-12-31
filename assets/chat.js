@@ -1339,6 +1339,9 @@
 			var t = el('div', 'myc-tile' + (p.isSpeaking ? ' speak' : ''));
 			t.dataset.sid = p.sid;
 			var pub = p.getTrackPublication(LK.Track.Source.ScreenShare) || p.getTrackPublication(LK.Track.Source.Camera);
+			if (pub && pub.source === LK.Track.Source.ScreenShare) {
+				t.classList.add('share'); // 1.0.78
+			}
 			if (pub && pub.track && !pub.isMuted) {
 				var v = pub.track.attach();
 				v.muted = true;
@@ -1606,9 +1609,19 @@
 				});
 				ps = vs.length ? vs : all; // nikto nemá kameru: všetci
 			}
+			// 1.0.78: zdieľa viac ľudí naraz → všetky zdieľania vedľa seba rovnako veľké a na prvých miestach
+			var shr = ps.filter(function (p) {
+				return p.getTrackPublication(LK.Track.Source.ScreenShare);
+			});
+			var multi = shr.length > 1 && !C2.focus && C2.layout !== 'video-only';
+			if (multi) {
+				ps = shr.concat(ps.filter(function (p) {
+					return shr.indexOf(p) < 0;
+				}));
+			}
 			// hovoriaci veľký: zväčšený (klik), inak zdieľaná obrazovka, inak posledný, kto hovoril
 			C2.fx = C2.focus;
-			if (!C2.fx && C2.layout === 'speaker' && ps.length > 1) {
+			if (!C2.fx && !multi && C2.layout === 'speaker' && ps.length > 1) {
 				var sc = ps.filter(function (p) {
 					return p.getTrackPublication(LK.Track.Source.ScreenShare);
 				})[0];
@@ -1634,6 +1647,8 @@
 				C2.focus = '';
 			}
 			grid.classList.toggle('has-focus', !!C2.fx);
+			grid.classList.toggle('multi-share', multi);
+			grid.style.gridTemplateColumns = multi ? 'repeat(' + Math.min(shr.length, 3) * 2 + ', minmax(0, 1fr))' : ''; // 2 stĺpce na zdieľanie
 			C2.box.querySelector('.myc-ctitle').textContent = (CK ? '🔐 ' : '🔊 ') + C2.name + ' · ' + all.length + (all.length === 1 ? ' človek' : all.length < 5 ? ' ľudia' : ' ľudí') + (ps.length < all.length ? ' (' + (all.length - ps.length) + ' bez kamery skrytí)' : '');
 			var cb = C2.box.querySelector('[data-c="code"]');
 			cb.style.display = CK && CK.code ? '' : 'none';
