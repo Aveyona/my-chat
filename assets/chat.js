@@ -1208,7 +1208,9 @@
 			var LK = window.LivekitClient;
 			var g = Dev.vol('volIn');
 			var ai = C2.aiNs() && !!window.AudioWorkletNode;
-			if (!on || (g === 100 && !ai) || !LK || lp.getTrackPublication(LK.Track.Source.Microphone)) {
+			// 1.0.80: Firefox – vlastné spracovanie cez Web Audio tam vie posielať ticho (iná vzorkovacia frekvencia mikrofónu, uspaný AudioContext) → bežný mikrofón
+			var ff = /Firefox\//.test(navigator.userAgent);
+			if (!on || ff || (g === 100 && !ai) || !LK || lp.getTrackPublication(LK.Track.Source.Microphone)) {
 				return lp.setMicrophoneEnabled(on);
 			}
 			var c = Dev.audio();
@@ -1223,16 +1225,61 @@
 				} catch (e) {
 					ac = new AC();
 				}
+				// 1.0.80: uspaný AudioContext = ostatní počujú ticho → zobudiť; keď sa nedá, bežný mikrofón
+				var plain = function () {
+					try {
+						ac.close();
+					} catch (e) {}
+					st.getTracks().forEach(function (t) {
+						t.stop();
+					});
+					C2.gain = null;
+					return lp.setMicrophoneEnabled(true);
+				};
+				if (ac.state !== 'running') {
+					try {
+						ac.resume();
+					} catch (e) {}
+				}
+				ac.onstatechange = function () {
+					if (ac.state === 'suspended') {
+						ac.resume().catch(function () {});
+					}
+				};
+				var src;
+				try {
+					src = ac.createMediaStreamSource(st);
+				} catch (e) {
+					return plain();
+				}
 				var gn = ac.createGain();
 				gn.gain.value = g / 100;
 				var dst = ac.createMediaStreamDestination();
 				dst.channelCount = 1; // hlas mono (rovnako v oboch reproduktoroch u ostatných)
 				dst.channelCountMode = 'explicit';
-				var src = ac.createMediaStreamSource(st);
 				gn.connect(dst);
 				C2.gain = { ac: ac, src: st };
 				var pub = function () {
-					return lp.publishTrack(dst.stream.getAudioTracks()[0], { source: LK.Track.Source.Microphone, name: 'microphone' });
+					// 1.0.80: ak sa AudioContext do 2 s nerozbehne, zvuk by nešiel → bežný mikrofón
+					return new Promise(function (ok) {
+						if (ac.state === 'running') {
+							ok(true);
+							return;
+						}
+						ac.resume().then(function () {
+							ok(ac.state === 'running');
+						}, function () {
+							ok(false);
+						});
+						setTimeout(function () {
+							ok(ac.state === 'running');
+						}, 2000);
+					}).then(function (run) {
+						if (!run) {
+							return plain();
+						}
+						return lp.publishTrack(dst.stream.getAudioTracks()[0], { source: LK.Track.Source.Microphone, name: 'microphone' });
+					});
 				};
 				if (!ai || ac.sampleRate !== 48000) {
 					src.connect(gn);
