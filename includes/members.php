@@ -16,7 +16,6 @@ function myc_room_groups() {
 		'snooker'    => 'Snooker',
 		'trains'     => 'Vlaky',
 		'planes'     => 'Lietadlá',
-		'secure'     => 'Tajný kanál',
 	);
 }
 

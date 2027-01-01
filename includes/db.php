@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const MYC_DB = 30; // 1.0.65: online hostia (gpresence)
+const MYC_DB = 31; // 1.0.82: Tajný kanál zrušený, Tajná miestnosť a Spovednica v Spoločnosti pod Vojnou
 const MYC_E2E_KEEP = 2 * HOUR_IN_SECONDS; // (už sa nepoužíva na mazanie: šifrované sa mažú len podľa miestnosti alebo časovača)
 const MYC_KEEP = DAY_IN_SECONDS; // okno pre počty správ (za 24 h) a prehľad v administrácii; mazanie len podľa keep miestnosti
 const MYC_ONLINE = 75; // online = celý dopyt za posledných 75 s (prehliadač ho posiela aspoň raz za 30 s)
@@ -359,14 +359,19 @@ function myc_seed_hedlajner_rooms() {
 	);
 	foreach ( $sec as $i => $n ) {
 		// šifrovanie neznamená mazanie: šifrované správy sa samy nemažú (len časovačom ⏳ autora)
-		$f = array( 'name' => $n[1], 'grp' => 'secure', 'descr' => $n[2], 'sort' => 200 + $i, 'active' => 1, 'kind' => 'room', 'e2ee' => 1, 'secret' => 0, 'keep' => 0, 'guest_read' => 0, 'created' => 1 );
+		// 1.0.82 (Robo 1. 1. 2027): skupina Tajný kanál zrušená, miestnosti sú v Spoločnosti hneď pod Vojnou (sort 48)
+		$f = array( 'name' => $n[1], 'grp' => 'society', 'descr' => $n[2], 'sort' => 49 + $i, 'active' => 1, 'kind' => 'room', 'e2ee' => 1, 'secret' => 0, 'keep' => 0, 'guest_read' => 0, 'created' => 1 );
 		$id = $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM ' . myc_t( 'rooms' ) . ' WHERE slug = %s', $n[0] ) );
 		if ( ! $id ) {
 			$wpdb->insert( myc_t( 'rooms' ), array_merge( array( 'slug' => $n[0] ), $f ) );
 		} elseif ( 'tajna' === $n[0] ) {
 			$wpdb->update( myc_t( 'rooms' ), array( 'descr' => $n[2] ), array( 'id' => $id ) );
 		}
+		if ( $id && ! get_option( 'myc_secure_gone_v2' ) ) {
+			$wpdb->update( myc_t( 'rooms' ), array( 'grp' => 'society', 'sort' => 49 + $i, 'guest_read' => 0 ), array( 'id' => $id ) );
+		}
 	}
+	update_option( 'myc_secure_gone_v2', 1, false );
 }
 
 add_action( 'plugins_loaded', function () {
