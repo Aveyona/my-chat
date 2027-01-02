@@ -324,7 +324,7 @@ add_action( 'init', function () {
 	myc_api_room_ensure( 'vlaky-porucha', array( 'name' => 'Nahlásenie poruchy', 'descr' => 'Poruchy vlakov a chyby v hre My Trains, píše sa aj priamo z vlaku', 'grp' => 'trains', 'sort' => $sort + 2, 'icon' => '🛠️' ) );
 }, 42 );
 
-/* 1.0.81 (Robo 1. 1. 2027): skupina Lietadlá hneď pod Vlakmi – miestnosti Lietadlá a Nahlásenie poruchy pre hru My Planes. Miestnosti Letisko a Misie pridáva hra. */
+/* 1.0.81 (Robo 1. 1. 2027): skupina Lietadlá hneď pod Vlakmi – miestnosti Lietadlá a Nahlásenie poruchy pre hru My Planes. Miestnosti Letisko a Súťaže pridáva hra (misie majú len vlaky). */
 add_action( 'init', function () {
 	if ( get_option( 'myc_planes_v1' ) || ! get_option( 'myc_trains_v1' ) || ! myc_ui_full() ) {
 		return;

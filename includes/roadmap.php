@@ -118,8 +118,9 @@ function myc_roadmap() {
 /** Denník zmien: verzia, dátum, zmena (najnovšie navrchu). */
 function myc_changelog() {
 	return array(
+		array( '1.0.83', '2. 1. 2027', 'V skupine Lietadlá sa miestnosť Misie volá Súťaže. Misie majú len vlaky, piloti súťažia v dolete, prelete a čase vo vzduchu. Miestnosť premenuje hra My Planes, správy aj odbery v nej ostávajú.' ),
 		array( '1.0.82', '1. 1. 2027', 'Skupina Tajný kanál je zrušená. Tajná miestnosť a Spovednica aj so správami ostávajú, sú v Spoločnosti hneď pod Vojnou (stále šifrované a len pre prihlásených).' ),
-		array( '1.0.81', '1. 1. 2027', 'Nová skupina Lietadlá hneď pod Vlakmi s miestnosťami Lietadlá a Nahlásenie poruchy pre hru My Planes. Miestnosti Letisko a Misie do nej pridáva hra.' ),
+		array( '1.0.81', '1. 1. 2027', 'Nová skupina Lietadlá hneď pod Vlakmi s miestnosťami Lietadlá a Nahlásenie poruchy pre hru My Planes. Miestnosti Letisko a Súťaže do nej pridáva hra.' ),
 		array( '1.0.80', '31. 12. 2026', 'Oprava: človeka vo Firefoxe niekedy nebolo počuť, hoci mal zapnutý mikrofón. Vo Firefoxe sa mikrofón posiela priamo (bez vlastného spracovania zvuku) a keď sa spracovanie zvuku v inom prehliadači nerozbehne, chat použije bežný mikrofón namiesto ticha.' ),
 		array( '1.0.79', '31. 12. 2026', 'Po zrušení účtu sa z chatu zmažú všetky správy a prílohy človeka, jeho reakcie, hlasy v anketách a členstvo v kanáloch. Správy ostatných ostávajú.' ),
 		array( '1.0.78', '31. 12. 2026', 'Viac zdieľaných obrazoviek naraz: keď zdieľajú dvaja alebo viacerí, ich obrazovky sú vedľa seba rovnako veľké a na prvých miestach (predtým bolo veľké len prvé zdieľanie a ďalšie malá dlaždica). Kliknutím na jednu ju stále zväčšíš.' ),
